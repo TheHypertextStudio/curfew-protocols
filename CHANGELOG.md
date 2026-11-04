@@ -8,6 +8,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
 
 No unreleased changes.
 
+## [0.0.14] — 2026-11-03
+
+### Added
+
+- Define a versioned encrypted account schedule plaintext with all seven local-calendar rules, saved off-day times, modes, work-hour limits, and reserved exception presence. Unknown fields and unsupported exception contents are rejected. Device-local permissions, identity, time zone, and grant counters are excluded.
+- Add shared schedule and fractional-timestamp encrypted-record vectors. Consumers must pin this release explicitly and validate decrypted values before applying schedule policy; this change does not implement synchronization or budget accounting.
+
 ## [0.0.13] — 2026-10-13
 
 ### Changed
