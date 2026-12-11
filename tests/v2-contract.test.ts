@@ -600,14 +600,7 @@ describe('cross-language golden vectors', () => {
   it('pins encrypted-record, HPKE, and recovery cryptographic bytes', async () => {
     const vectors = JSON.parse(
       await readFile(join(repoRoot, 'tests', 'vectors', 'v2-golden.json'), 'utf8'),
-    ) as {
-      cryptography?: {
-        encryptedRecord?: Record<string, any>;
-        accountScheduleRecord?: Record<string, any>;
-        hpkeEnvelope?: Record<string, any>;
-        recoveryEnvelope?: Record<string, any>;
-      };
-    };
+    );
 
     expect(vectors.cryptography?.encryptedRecord).toEqual(
       expect.objectContaining({

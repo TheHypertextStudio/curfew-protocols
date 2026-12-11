@@ -5,12 +5,7 @@
   "description": "Curfew status-and-devices resources/read HTML content using MCP Apps _meta.ui policy.",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "uri",
-    "mimeType",
-    "text",
-    "_meta"
-  ],
+  "required": ["uri", "mimeType", "text", "_meta"],
   "properties": {
     "uri": {
       "type": "string",
@@ -27,24 +22,17 @@
     "_meta": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "ui"
-      ],
+      "required": ["ui"],
       "properties": {
         "ui": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "csp"
-          ],
+          "required": ["csp"],
           "properties": {
             "csp": {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "connectDomains",
-                "resourceDomains"
-              ],
+              "required": ["connectDomains", "resourceDomains"],
               "properties": {
                 "connectDomains": {
                   "type": "array",

@@ -106,7 +106,7 @@ const ajv = addCurfewProtocolKeywords(new Ajv({ strict: true }));
 The committed `.npmrc` routes this scope to GitHub Packages. Each developer,
 CI job, and deployment environment supplies its own read-capable GitHub token
 through user-level configuration or `NODE_AUTH_TOKEN`; credentials are never
-committed. The tag publishing workflow receives its token from GitHub Actions.
+committed. The shared Studio pipeline receives its token from GitHub Actions.
 
 ## Swift consumer
 
@@ -142,8 +142,7 @@ Version `0.0.16` must be published before consumers can use these coordinates.
 pnpm install
 pnpm codegen     # regenerate TypeScript, Swift, Kotlin, and native golden tests
 pnpm test        # schema and deterministic-codegen contract tests
-pnpm typecheck
-pnpm typecheck:consumer   # compile the emitted .d.ts as a consumer would (no skipLibCheck)
+pnpm typecheck   # also compiles the emitted .d.ts as a consumer would (no skipLibCheck)
 swift test       # generated Swift decoder tests
 pnpm test:kotlin # generated Kotlin compile and shared-vector tests
 dotnet run --project tests/dotnet/CurfewProtocols.Decoder.csproj
@@ -151,7 +150,7 @@ dotnet run --project tests/dotnet/CurfewProtocols.Decoder.csproj
 
 `tests/vectors/v2-golden.json` fixes canonical callback, encrypted-record, HPKE, recovery, and signature bytes. TypeScript, Swift, and Kotlin independently derive or verify those values so a platform cannot hide incompatible canonicalization by signing and verifying only its own output.
 
-Publishing is release-driven. A matching `v*` tag reruns all language gates, proves the tagged commit is already on `main`, and publishes the internal JavaScript and Kotlin packages to GitHub Packages; no public npm registry is used. Swift Package Manager consumes the same immutable release tag.
+Publishing runs through the shared Studio pipeline in `TheHypertextStudio/release-engineering`. A merge to `main` builds a candidate with the packed npm package and the staged Kotlin Maven publication, and promoting a reviewed candidate publishes both to GitHub Packages. Swift Package Manager consumes a `vX.Y.Z` release tag, which the shared pipeline does not create yet.
 
 See `AGENTS.md` for the change discipline (every schema edit requires regen, test, version bump, changelog entry).
 
@@ -161,24 +160,7 @@ MIT. See [`LICENSE`](LICENSE).
 
 ## Worktree setup
 
-Run `./bootstrap worktree prepare` after creating a checkout. Codex runs this
-command through the checked-in local environment. The pinned Studio engine
-reuses native dependency caches and keeps installed dependencies and mutable
-build outputs inside this checkout. Setup does not build applications or start
-services. The first engine download requires GitHub CLI authentication with
-access to the private `TheHypertextStudio/bootstrap` repository.
-
-Preparation also installs the pinned commit-formatting tools and composes the
-local Git hooks. Run `python3 .hypertext/formatting/install.py` to prepare only
-formatting tools and hooks. Commits format staged source and configuration while
-retaining unstaged edits, and never install or download tools.
-
-Run `./bootstrap worktree plan --json` to inspect proposed actions or
-`./bootstrap worktree check` to inspect readiness. Use `--no-install` to configure
-cache reuse without resolving dependencies. Use `--offline` only when the engine
-and dependency artifacts already exist locally; missing artifacts are reported.
-Preserve shared caches when cleaning a checkout. Continue using the repository's
-existing build and test commands.
+Run `./run setup` after creating a checkout. It installs the pinned Studio toolchain and this repository's dependencies. `./run check` runs the same checks as CI.
 
 Unlock preparation targets exactly one device, matching `request_remote_unlock`; all-device unlock remains a separate command with separate authority.
 

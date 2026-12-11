@@ -5,12 +5,7 @@
   "description": "OAuth resource identifiers and least-privilege scopes for Curfew remote MCP and first-party native account/sync clients. Standard OpenID scopes such as openid and offline_access are requested in addition to the Curfew scopes defined here.",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "resource",
-    "scopes",
-    "firstPartyResource",
-    "firstPartyScopes"
-  ],
+  "required": ["resource", "scopes", "firstPartyResource", "firstPartyScopes"],
   "properties": {
     "resource": {
       "type": "string",

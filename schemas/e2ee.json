@@ -33,7 +33,21 @@
       "description": "AES-256-GCM sealed record. Derive the 32-byte namespace key with HKDF-SHA256 using the decoded 32-byte account root key as IKM, UTF-8 `curfew-encrypted-record-v2` as salt, and UTF-8 `namespace=<namespace>;keyEpoch=<base-10 keyEpoch>` as info. AAD is the RFC 8785 JCS UTF-8 encoding of exactly {cipherSuite,keyEpoch,namespace,recordId,updatedAt,version,writerCounter,writerDeviceId}; aadDigest is unpadded base64url SHA-256 of those bytes. ciphertext is ciphertext || the 16-byte GCM tag, unpadded base64url. Signature input is the RFC 8785 JCS UTF-8 encoding of exactly {aadDigest,cipherSuite,ciphertext,keyEpoch,namespace,nonce,recordId,signatureAlgorithm,updatedAt,version,writerCounter,writerDeviceId}. signature is ES256 over those bytes using SHA-256, encoded as the 64-byte IEEE P1363 r || s form with a low-S value, then unpadded base64url. Stale versions or writer-counter rollback conflict; the coordinator never merges ciphertext.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["namespace", "recordId", "version", "writerDeviceId", "writerCounter", "keyEpoch", "cipherSuite", "nonce", "aadDigest", "ciphertext", "signatureAlgorithm", "signature", "updatedAt"],
+      "required": [
+        "namespace",
+        "recordId",
+        "version",
+        "writerDeviceId",
+        "writerCounter",
+        "keyEpoch",
+        "cipherSuite",
+        "nonce",
+        "aadDigest",
+        "ciphertext",
+        "signatureAlgorithm",
+        "signature",
+        "updatedAt"
+      ],
       "properties": {
         "namespace": { "$ref": "#/definitions/EncryptedRecordNamespace" },
         "recordId": { "$ref": "#/definitions/CanonicalUUID" },
@@ -53,7 +67,13 @@
     "EncryptedRecordConflict": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["recordId", "attemptedVersion", "currentVersion", "attemptedWriterCounter", "currentWriterCounter"],
+      "required": [
+        "recordId",
+        "attemptedVersion",
+        "currentVersion",
+        "attemptedWriterCounter",
+        "currentWriterCounter"
+      ],
       "properties": {
         "recordId": { "$ref": "#/definitions/CanonicalUUID" },
         "attemptedVersion": { "type": "integer", "minimum": 1 },
@@ -66,7 +86,13 @@
       "description": "Post-verification view emitted only after optimistic version, writer monotonicity, key epoch, signature, and ciphertext-header binding checks succeed.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["record", "versionDisposition", "writerDisposition", "epochDisposition", "signatureDisposition"],
+      "required": [
+        "record",
+        "versionDisposition",
+        "writerDisposition",
+        "epochDisposition",
+        "signatureDisposition"
+      ],
       "properties": {
         "record": { "$ref": "#/definitions/EncryptedRecord" },
         "versionDisposition": { "type": "string", "const": "next_version" },
@@ -79,7 +105,17 @@
       "description": "The sole canonical device root-key envelope. RFC 9180 HPKE base mode uses DHKEM(P-256,HKDF-SHA256) KEM ID 0x0010, HKDF-SHA256 KDF ID 0x0001, and AES-256-GCM AEAD ID 0x0002. info is UTF-8 `curfew-root-key-envelope-v2`; AAD is RFC 8785 JCS UTF-8 of exactly {createdAt,keyEpoch,recipientDeviceId}; plaintext is exactly the random 32-byte account root key. encapsulatedKey is the 65-byte SEC1 uncompressed P-256 point and ciphertext is the 32-byte plaintext plus 16-byte tag, both unpadded base64url. Namespace keys are independently derived from the root.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["recipientDeviceId", "keyEpoch", "kem", "kdf", "aead", "info", "encapsulatedKey", "ciphertext", "createdAt"],
+      "required": [
+        "recipientDeviceId",
+        "keyEpoch",
+        "kem",
+        "kdf",
+        "aead",
+        "info",
+        "encapsulatedKey",
+        "ciphertext",
+        "createdAt"
+      ],
       "properties": {
         "recipientDeviceId": { "$ref": "#/definitions/CanonicalUUID" },
         "keyEpoch": { "type": "integer", "minimum": 1 },
