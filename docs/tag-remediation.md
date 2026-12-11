@@ -8,10 +8,10 @@
 
 `v0.1.0` was force-moved. It no longer points at the commit consumers pinned.
 
-| | Commit | Date | Subject |
-|---|---|---|---|
-| **What `v0.1.0` points at now** | `c6f12a79d7daadcae39e9956d022cbace0619ae4` | 2026-07-31 | `chore(protocols): adopt MIT license` |
-| **What consumers recorded** | `1d482817025734d8ede3d2eaf9575b62cc981bc3` | 2026-05-18 | `fix(codegen): rename MCPWriteTool enum cases to match existing Swift API` |
+|                                 | Commit                                     | Date       | Subject                                                                    |
+| ------------------------------- | ------------------------------------------ | ---------- | -------------------------------------------------------------------------- |
+| **What `v0.1.0` points at now** | `c6f12a79d7daadcae39e9956d022cbace0619ae4` | 2026-07-31 | `chore(protocols): adopt MIT license`                                      |
+| **What consumers recorded**     | `1d482817025734d8ede3d2eaf9575b62cc981bc3` | 2026-05-18 | `fix(codegen): rename MCPWriteTool enum cases to match existing Swift API` |
 
 `v0.1.0` is an annotated tag, object `605274eec9126a7fc0b6678b922b66f1544067f8`, tagged **2026-07-31T10:53:59-07:00**. The original 0.1.0 release commit is `88704ff3ca8d59c8cc356c87fb519dd070628984` (2026-05-18), and `CHANGELOG.md` dates `[0.1.0]` to 2026-05-18. So the tag object was written roughly ten weeks after the release it names — it is a re-cut, not the original.
 
@@ -75,4 +75,4 @@ Force-move the tag back to the commit consumers recorded.
 
 If any consumer is genuinely stuck and needs to move before the migration lands, the local escape hatch is to delete that package's entry from the fingerprint store above and re-resolve. That is a per-machine workaround, not a fix, and it should be recorded when used.
 
-`AGENTS.md` already states the invariant that would have prevented this: *"Tag and publish in a single step… The tag and the npm version must match."* This incident is worth adding to that rule as an explicit *tags are immutable once pushed* clause.
+`AGENTS.md` already states the invariant that would have prevented this: _"Tag and publish in a single step… The tag and the npm version must match."_ This incident is worth adding to that rule as an explicit _tags are immutable once pushed_ clause.

@@ -4,13 +4,7 @@
   "title": "MCPPendingRequest",
   "description": "A write-tool request queued by `curfew-mcp` for user approval in the Curfew app.\n\nLifecycle:\n1. `curfew-mcp` creates a pending request with `status = pending` and appends it to the request queue.\n2. The Curfew app's `MCPRequestMonitor` detects the new entry and shows a consent sheet.\n3. The user approves or denies. The app updates `status` in-place and sets `resolvedAt`.\n4. `curfew-mcp` polls the queue file until the entry's `status` changes from `pending`, then responds to the MCP client accordingly. Timeout after 120 seconds → \"timed out\" error to the client.",
   "type": "object",
-  "required": [
-    "id",
-    "tool",
-    "argumentsJSON",
-    "requestedAt",
-    "status"
-  ],
+  "required": ["id", "tool", "argumentsJSON", "requestedAt", "status"],
   "additionalProperties": false,
   "properties": {
     "id": {
@@ -52,11 +46,7 @@
   "definitions": {
     "MCPWriteTool": {
       "type": "string",
-      "enum": [
-        "curfew.request_extension",
-        "curfew.request_override",
-        "curfew.set_schedule"
-      ],
+      "enum": ["curfew.request_extension", "curfew.request_override", "curfew.set_schedule"],
       "description": "The MCP write-capable tools. Read tools never queue; they respond inline from shared storage.\n\n- `curfew.request_extension` — grant a short extension to the current session's end time.\n- `curfew.request_override` — grant a timed override that lets the user work past curfew.\n- `curfew.set_schedule` — update the schedule for a single weekday. Weakening changes pass through the same 24-hour anti-bypass cooldown the in-app editor applies; strengthening changes take effect at the next day boundary."
     },
     "MCPRequestStatus": {

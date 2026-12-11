@@ -1,0 +1,24 @@
+schema: 1
+product: curfew-protocols
+repository: TheHypertextStudio/curfew-protocols
+owner_repository: TheHypertextStudio/curfew-protocols
+components:
+  - id: typescript
+    kind: pnpm
+    path: .
+    distribution: npm
+    build:
+      profile: npm-package
+      output: build/package
+    publish:
+      registry: https://npm.pkg.github.com
+      package: '@thehypertextstudio/curfew-protocols'
+  - id: swift
+    kind: swiftpm
+    path: .
+  - id: kotlin
+    kind: gradle
+    path: .
+    distribution: maven
+release:
+  required_checks: [typescript, swift, kotlin]

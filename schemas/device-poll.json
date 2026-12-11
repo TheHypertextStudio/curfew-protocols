@@ -15,7 +15,10 @@
   },
   "definitions": {
     "Cursor": { "type": "string", "pattern": "^[A-Za-z0-9_-]{22,128}$" },
-    "CompactJWS": { "type": "string", "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]{86}$" },
+    "CompactJWS": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]{86}$"
+    },
     "RemoteCommandDelivery": {
       "type": "object",
       "additionalProperties": false,

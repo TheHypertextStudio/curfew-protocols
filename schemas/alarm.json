@@ -48,7 +48,12 @@
       "additionalProperties": false,
       "required": ["ringDurationSeconds", "quietIntervalSeconds", "selectedDeviceIds"],
       "properties": {
-        "ringDurationSeconds": { "type": "integer", "minimum": 30, "maximum": 7200, "default": 120 },
+        "ringDurationSeconds": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 7200,
+          "default": 120
+        },
         "quietIntervalSeconds": { "type": "integer", "minimum": 0, "maximum": 7200, "default": 60 },
         "selectedDeviceIds": {
           "type": "array",
@@ -72,7 +77,10 @@
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": { "type": "string", "enum": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] }
+          "items": {
+            "type": "string",
+            "enum": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+          }
         },
         "dstResolution": { "$ref": "#/definitions/DSTResolution" }
       }
@@ -114,7 +122,17 @@
       "description": "Persisted campaign state. A device remains in the wake gate until a verified callback result or an authorized override changes this campaign to a terminal state. Offline devices never derive a release from elapsed time.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["campaignId", "alarmId", "timeZone", "scheduledAt", "state", "attemptNumber", "selectedDeviceIds", "recordVersion", "writerCounter"],
+      "required": [
+        "campaignId",
+        "alarmId",
+        "timeZone",
+        "scheduledAt",
+        "state",
+        "attemptNumber",
+        "selectedDeviceIds",
+        "recordVersion",
+        "writerCounter"
+      ],
       "properties": {
         "campaignId": { "$ref": "#/definitions/CanonicalUUID" },
         "alarmId": { "$ref": "#/definitions/CanonicalUUID" },
@@ -123,7 +141,13 @@
         "startedAt": { "oneOf": [{ "$ref": "#/definitions/UTCInstant" }, { "type": "null" }] },
         "state": { "$ref": "#/definitions/WakeCampaignState" },
         "attemptNumber": { "type": "integer", "minimum": 0 },
-        "selectedDeviceIds": { "type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true, "items": { "$ref": "#/definitions/CanonicalUUID" } },
+        "selectedDeviceIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": { "$ref": "#/definitions/CanonicalUUID" }
+        },
         "recordVersion": { "type": "integer", "minimum": 1 },
         "writerCounter": { "type": "integer", "minimum": 1 }
       }
@@ -151,7 +175,9 @@
         "campaignId": { "$ref": "#/definitions/CanonicalUUID" },
         "result": { "type": "string", "enum": ["satisfied", "remote_override"] },
         "releasedAt": { "$ref": "#/definitions/UTCInstant" },
-        "satisfyingDeviceId": { "oneOf": [{ "$ref": "#/definitions/CanonicalUUID" }, { "type": "null" }] },
+        "satisfyingDeviceId": {
+          "oneOf": [{ "$ref": "#/definitions/CanonicalUUID" }, { "type": "null" }]
+        },
         "attemptsCompleted": { "type": "integer", "minimum": 0 }
       }
     }

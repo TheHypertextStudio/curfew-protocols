@@ -19,20 +19,20 @@
 // untouched. The "…without presence still validates" cases below are the
 // compatibility guarantee, not a nicety.
 
-import { describe, expect, it } from "vitest"
-import { definitionValidator, readSchema, validator } from "./schema-validator"
+import { describe, expect, it } from 'vitest';
+import { definitionValidator, readSchema, validator } from './schema-validator';
 
 /** Exactly what a pre-presence publisher puts on the wire today. */
 const statusPublication = {
-  type: "status",
-  cursor: "Fb17b59pB_k3RG7VSz0hEw",
-  deviceId: "018f4f45-7a98-7f53-89af-a4805f705d20",
-  phase: "working",
-  timeZone: "America/Chicago",
-  scheduleDigest: "1BN0HhSBcM0b-aUkD2kgSzT_eSQQRXTqJD4ZtwhPL7g",
+  type: 'status',
+  cursor: 'Fb17b59pB_k3RG7VSz0hEw',
+  deviceId: '018f4f45-7a98-7f53-89af-a4805f705d20',
+  phase: 'working',
+  timeZone: 'America/Chicago',
+  scheduleDigest: '1BN0HhSBcM0b-aUkD2kgSzT_eSQQRXTqJD4ZtwhPL7g',
   statusVersion: 8,
-  observedAt: "2026-08-01T20:00:00Z",
-}
+  observedAt: '2026-08-01T20:00:00Z',
+};
 
 /** The same snapshot as it appears in the normalized device contract. */
 const statusSnapshot = {
@@ -42,9 +42,9 @@ const statusSnapshot = {
   scheduleDigest: statusPublication.scheduleDigest,
   statusVersion: statusPublication.statusVersion,
   observedAt: statusPublication.observedAt,
-}
+};
 
-const presence = { state: "present_idle", observedAt: "2026-08-01T20:00:04Z" }
+const presence = { state: 'present_idle', observedAt: '2026-08-01T20:00:04Z' };
 
 /**
  * Every value CurfewKit's `PresenceState` can put on the wire, in the order it
@@ -52,191 +52,169 @@ const presence = { state: "present_idle", observedAt: "2026-08-01T20:00:04Z" }
  * cases take Swift's default raw value and `presentButIdle` carries an
  * explicit `"present_idle"`.
  */
-const PRESENCE_STATES = ["working", "present_idle", "absent", "unknown"]
+const PRESENCE_STATES = ['working', 'present_idle', 'absent', 'unknown'];
 
-describe("device presence", () => {
-  it("models presence as a closed enum, not a free-form string", async () => {
-    for (const name of ["device.json", "sync.json"]) {
-      const schema = await readSchema(name)
-      const state = schema.definitions.DevicePresenceState
+describe('device presence', () => {
+  it('models presence as a closed enum, not a free-form string', async () => {
+    for (const name of ['device.json', 'sync.json']) {
+      const schema = await readSchema(name);
+      const state = schema.definitions.DevicePresenceState;
 
-      expect(state.enum, `${name} must close the presence enum`).toEqual(
-        PRESENCE_STATES,
-      )
-      expect(state.type).toBe("string")
+      expect(state.enum, `${name} must close the presence enum`).toEqual(PRESENCE_STATES);
+      expect(state.type).toBe('string');
     }
-  })
+  });
 
-  it("keeps working and present_idle as separate states", async () => {
+  it('keeps working and present_idle as separate states', async () => {
     // The distinction is the whole point of the signal: both mean a person is
     // at the desk, and only one of them means they are working. A contract
     // that folds them together cannot answer "am I distracted".
-    const schema = await readSchema("sync.json")
-    const states: string[] = schema.definitions.DevicePresenceState.enum
+    const schema = await readSchema('sync.json');
+    const states: string[] = schema.definitions.DevicePresenceState.enum;
 
-    expect(states).toContain("working")
-    expect(states).toContain("present_idle")
-    expect(new Set(states).size).toBe(4)
-  })
+    expect(states).toContain('working');
+    expect(states).toContain('present_idle');
+    expect(new Set(states).size).toBe(4);
+  });
 
-  it("carries a fused verdict and its own observation instant, not raw signals", async () => {
-    for (const name of ["device.json", "sync.json"]) {
-      const schema = await readSchema(name)
-      const shape = schema.definitions.DevicePresence
+  it('carries a fused verdict and its own observation instant, not raw signals', async () => {
+    for (const name of ['device.json', 'sync.json']) {
+      const schema = await readSchema(name);
+      const shape = schema.definitions.DevicePresence;
 
-      expect(Object.keys(shape.properties).sort()).toEqual([
-        "observedAt",
-        "state",
-      ])
-      expect(shape.required.sort()).toEqual(["observedAt", "state"])
-      expect(shape.additionalProperties).toBe(false)
+      expect(Object.keys(shape.properties).sort()).toEqual(['observedAt', 'state']);
+      expect(shape.required.sort()).toEqual(['observedAt', 'state']);
+      expect(shape.additionalProperties).toBe(false);
     }
-  })
+  });
 
   it.each(PRESENCE_STATES)(
-    "round-trips presence state %s on a status publication",
+    'round-trips presence state %s on a status publication',
     async (state) => {
-      const check = await definitionValidator(
-        "sync.json",
-        "DeviceStatusPublication",
-      )
-      const frame = { ...statusPublication, presence: { ...presence, state } }
+      const check = await definitionValidator('sync.json', 'DeviceStatusPublication');
+      const frame = { ...statusPublication, presence: { ...presence, state } };
 
-      expect(check(frame), JSON.stringify(check.errors)).toBe(true)
-      expect(JSON.parse(JSON.stringify(frame)).presence.state).toBe(state)
+      expect(check(frame), JSON.stringify(check.errors)).toBe(true);
+      expect(JSON.parse(JSON.stringify(frame)).presence.state).toBe(state);
     },
-  )
+  );
 
   it.each(PRESENCE_STATES)(
-    "round-trips presence state %s on a normalized status snapshot",
+    'round-trips presence state %s on a normalized status snapshot',
     async (state) => {
-      const check = await definitionValidator(
-        "device.json",
-        "DeviceStatusSnapshot",
-      )
-      const snapshot = { ...statusSnapshot, presence: { ...presence, state } }
+      const check = await definitionValidator('device.json', 'DeviceStatusSnapshot');
+      const snapshot = { ...statusSnapshot, presence: { ...presence, state } };
 
-      expect(check(snapshot), JSON.stringify(check.errors)).toBe(true)
-      expect(JSON.parse(JSON.stringify(snapshot)).presence.state).toBe(state)
+      expect(check(snapshot), JSON.stringify(check.errors)).toBe(true);
+      expect(JSON.parse(JSON.stringify(snapshot)).presence.state).toBe(state);
     },
-  )
+  );
 
-  it("still validates a publication with no presence field", async () => {
-    const check = await definitionValidator("sync.json", "DeviceStatusPublication")
+  it('still validates a publication with no presence field', async () => {
+    const check = await definitionValidator('sync.json', 'DeviceStatusPublication');
 
-    expect(statusPublication).not.toHaveProperty("presence")
-    expect(check(statusPublication), JSON.stringify(check.errors)).toBe(true)
-  })
+    expect(statusPublication).not.toHaveProperty('presence');
+    expect(check(statusPublication), JSON.stringify(check.errors)).toBe(true);
+  });
 
-  it("still validates a status snapshot with no presence field", async () => {
-    const check = await definitionValidator("device.json", "DeviceStatusSnapshot")
+  it('still validates a status snapshot with no presence field', async () => {
+    const check = await definitionValidator('device.json', 'DeviceStatusSnapshot');
 
-    expect(statusSnapshot).not.toHaveProperty("presence")
-    expect(check(statusSnapshot), JSON.stringify(check.errors)).toBe(true)
-  })
+    expect(statusSnapshot).not.toHaveProperty('presence');
+    expect(check(statusSnapshot), JSON.stringify(check.errors)).toBe(true);
+  });
 
-  it("keeps a presence-free frame matching exactly one sync branch", async () => {
-    const check = await validator("sync.json")
+  it('keeps a presence-free frame matching exactly one sync branch', async () => {
+    const check = await validator('sync.json');
 
-    expect(check(statusPublication), JSON.stringify(check.errors)).toBe(true)
-    expect(
-      check({ ...statusPublication, presence }),
-      JSON.stringify(check.errors),
-    ).toBe(true)
-  })
+    expect(check(statusPublication), JSON.stringify(check.errors)).toBe(true);
+    expect(check({ ...statusPublication, presence }), JSON.stringify(check.errors)).toBe(true);
+  });
 
   it.each(
     Object.entries({
       // Per state, the spellings a consumer might plausibly reach for: the
       // Swift case name, the wrong separator, the wrong case, a typo. Curfew
       // puts the raw value on the wire, so only the raw value may decode.
-      working: ["Working", "WORKING", "work", "workign", "working "],
+      working: ['Working', 'WORKING', 'work', 'workign', 'working '],
       present_idle: [
-        "presentIdle",
-        "presentButIdle",
-        "present-idle",
-        "PRESENT_IDLE",
-        "present idle",
-        "present_Idle",
+        'presentIdle',
+        'presentButIdle',
+        'present-idle',
+        'PRESENT_IDLE',
+        'present idle',
+        'present_Idle',
       ],
-      absent: ["Absent", "ABSENT", "absnet", "absent "],
-      unknown: ["Unknown", "UNKNOWN", "unkown", "unknwon"],
+      absent: ['Absent', 'ABSENT', 'absnet', 'absent '],
+      unknown: ['Unknown', 'UNKNOWN', 'unkown', 'unknwon'],
     }),
-  )("rejects misspellings of presence state %s", async (state, wrong) => {
-    const publication = await definitionValidator(
-      "sync.json",
-      "DeviceStatusPublication",
-    )
-    const snapshot = await definitionValidator(
-      "device.json",
-      "DeviceStatusSnapshot",
-    )
+  )('rejects misspellings of presence state %s', async (state, wrong) => {
+    const publication = await definitionValidator('sync.json', 'DeviceStatusPublication');
+    const snapshot = await definitionValidator('device.json', 'DeviceStatusSnapshot');
 
     // The correct spelling is accepted, so each rejection below is about the
     // spelling and not about some unrelated part of the frame.
     expect(
       publication({ ...statusPublication, presence: { ...presence, state } }),
       JSON.stringify(publication.errors),
-    ).toBe(true)
+    ).toBe(true);
 
     for (const bad of wrong) {
       expect(
         publication({ ...statusPublication, presence: { ...presence, state: bad } }),
         `presence.state "${bad}" must be rejected on a publication`,
-      ).toBe(false)
+      ).toBe(false);
       expect(
         snapshot({ ...statusSnapshot, presence: { ...presence, state: bad } }),
         `presence.state "${bad}" must be rejected on a snapshot`,
-      ).toBe(false)
+      ).toBe(false);
     }
-  })
+  });
 
-  it("rejects the collapsed three-state vocabulary this contract replaced", async () => {
+  it('rejects the collapsed three-state vocabulary this contract replaced', async () => {
     // An earlier draft of this field shipped `present | away | unknown`, which
     // could not express the difference between working and distracted. Those
     // spellings are not aliases; they are gone.
-    const check = await definitionValidator("sync.json", "DeviceStatusPublication")
+    const check = await definitionValidator('sync.json', 'DeviceStatusPublication');
 
-    for (const state of ["present", "away", "at_desk", "maybe", "", "idle"]) {
+    for (const state of ['present', 'away', 'at_desk', 'maybe', '', 'idle']) {
       expect(
         check({ ...statusPublication, presence: { ...presence, state } }),
         `presence.state "${state}" must be rejected`,
-      ).toBe(false)
+      ).toBe(false);
     }
-  })
+  });
 
-  it("rejects presence without its observation instant, and raw sensor smuggling", async () => {
-    const check = await definitionValidator("sync.json", "DeviceStatusPublication")
+  it('rejects presence without its observation instant, and raw sensor smuggling', async () => {
+    const check = await definitionValidator('sync.json', 'DeviceStatusPublication');
 
-    expect(
-      check({ ...statusPublication, presence: { state: "present_idle" } }),
-    ).toBe(false)
+    expect(check({ ...statusPublication, presence: { state: 'present_idle' } })).toBe(false);
     expect(
       check({
         ...statusPublication,
-        presence: { ...presence, observedAt: "2026-08-01T13:00:04-07:00" },
+        presence: { ...presence, observedAt: '2026-08-01T13:00:04-07:00' },
       }),
-      "presence.observedAt must be a UTC instant like every other instant",
-    ).toBe(false)
+      'presence.observedAt must be a UTC instant like every other instant',
+    ).toBe(false);
     expect(
       check({
         ...statusPublication,
         presence: { ...presence, cameraConfidence: 0.92 },
       }),
-      "presence carries the fused verdict only; raw camera signal stays on device",
-    ).toBe(false)
-  })
+      'presence carries the fused verdict only; raw camera signal stays on device',
+    ).toBe(false);
+  });
 
-  it("leaves presence off frames that are not status publications", async () => {
-    const check = await validator("sync.json")
+  it('leaves presence off frames that are not status publications', async () => {
+    const check = await validator('sync.json');
 
     expect(
       check({
-        type: "welcome",
+        type: 'welcome',
         cursor: statusPublication.cursor,
         serverTime: statusPublication.observedAt,
         presence,
       }),
-    ).toBe(false)
-  })
-})
+    ).toBe(false);
+  });
+});

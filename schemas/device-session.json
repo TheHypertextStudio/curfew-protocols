@@ -33,7 +33,10 @@
       "required": ["coordinatorNonce", "expiresAt", "keyEpoch"],
       "properties": {
         "coordinatorNonce": { "type": "string", "pattern": "^[A-Za-z0-9_-]{22,86}$" },
-        "expiresAt": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$" },
+        "expiresAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$"
+        },
         "keyEpoch": { "type": "integer", "minimum": 1 }
       }
     },
@@ -44,26 +47,50 @@
       "required": ["approvalUrl", "expiresAt"],
       "properties": {
         "approvalUrl": { "type": "string", "format": "uri" },
-        "expiresAt": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$" }
+        "expiresAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$"
+        }
       }
     },
     "DeviceEnrollmentRequest": {
       "description": "Privacy-minimal native enrollment request. Device presentation, platform, application version, and human-readable names are encrypted account settings and never appear here. The protocol capability is included so a coordinator can refuse a wake campaign that targets an incompatible device. Key thumbprints are derived from the public signing key rather than accepted as competing input.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["deviceId", "encryptionPublicKeyJwk", "signingPublicKeyJwk", "keyEpoch", "enrolledAt", "protocolVersion", "pkceChallenge", "state", "coordinatorNonce", "deviceProof", "remoteControlEnabled"],
+      "required": [
+        "deviceId",
+        "encryptionPublicKeyJwk",
+        "signingPublicKeyJwk",
+        "keyEpoch",
+        "enrolledAt",
+        "protocolVersion",
+        "pkceChallenge",
+        "state",
+        "coordinatorNonce",
+        "deviceProof",
+        "remoteControlEnabled"
+      ],
       "properties": {
-        "deviceId": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
+        "deviceId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
         "encryptionPublicKeyJwk": { "$ref": "#/definitions/DevicePublicKeyJWK" },
         "signingPublicKeyJwk": { "$ref": "#/definitions/DevicePublicKeyJWK" },
         "keyEpoch": { "type": "integer", "minimum": 1 },
-        "enrolledAt": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$" },
+        "enrolledAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$"
+        },
         "protocolVersion": { "type": "string", "pattern": "^0\\.[0-9]+$" },
         "pkceChallenge": { "type": "string", "pattern": "^[A-Za-z0-9_-]{43}$" },
         "state": { "type": "string", "pattern": "^[A-Za-z0-9_-]{22,86}$" },
         "coordinatorNonce": { "type": "string", "pattern": "^[A-Za-z0-9_-]{22,86}$" },
         "deviceProof": { "$ref": "#/definitions/DeviceProof" },
-        "remoteControlEnabled": { "description": "The owner's explicit choice made in the native setup surface. False enrolls for sync without allowing remote lock commands.", "type": "boolean" }
+        "remoteControlEnabled": {
+          "description": "The owner's explicit choice made in the native setup surface. False enrolls for sync without allowing remote lock commands.",
+          "type": "boolean"
+        }
       }
     },
     "NativeDeviceEnrollmentReceipt": {
@@ -73,8 +100,14 @@
       "required": ["userId", "deviceId", "enrolledAt", "protocolVersion"],
       "properties": {
         "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "deviceId": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
-        "enrolledAt": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$" },
+        "deviceId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "enrolledAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$"
+        },
         "protocolVersion": { "type": "string", "pattern": "^0\\.[0-9]+$" }
       }
     },
@@ -94,7 +127,10 @@
       "additionalProperties": false,
       "required": ["compactJws"],
       "properties": {
-        "compactJws": { "type": "string", "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]{86}$" }
+        "compactJws": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]{86}$"
+        }
       }
     },
     "DeviceProofClaims": {
@@ -105,11 +141,21 @@
       "properties": {
         "httpMethod": { "type": "string", "pattern": "^[A-Z]+$" },
         "canonicalUrl": { "type": "string", "format": "uri" },
-        "issuedAt": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$" },
-        "jti": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
+        "issuedAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$"
+        },
+        "jti": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
         "nonce": { "type": "string", "pattern": "^[A-Za-z0-9_-]{22,86}$" },
         "accessTokenHash": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9_-]{43}$" },
-        "bodyDigest": { "description": "For JSON bodies, unpadded base64url SHA-256 of RFC 8785 JCS canonical UTF-8 JSON. Omit the top-level deviceProof member only when the proof itself is embedded there; header-carried proofs cover the entire JSON body. Omitted for requests without a body.", "type": ["string", "null"], "pattern": "^[A-Za-z0-9_-]{43}$" }
+        "bodyDigest": {
+          "description": "For JSON bodies, unpadded base64url SHA-256 of RFC 8785 JCS canonical UTF-8 JSON. Omit the top-level deviceProof member only when the proof itself is embedded there; header-carried proofs cover the entire JSON body. Omitted for requests without a body.",
+          "type": ["string", "null"],
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        }
       }
     },
     "DeviceCredential": {
@@ -117,11 +163,17 @@
       "additionalProperties": false,
       "required": ["deviceId", "accessToken", "refreshToken", "keyThumbprint", "expiresAt"],
       "properties": {
-        "deviceId": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
+        "deviceId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
         "accessToken": { "type": "string", "minLength": 32 },
         "refreshToken": { "type": "string", "minLength": 32 },
         "keyThumbprint": { "type": "string", "pattern": "^[A-Za-z0-9_-]{43}$" },
-        "expiresAt": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$" }
+        "expiresAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$"
+        }
       }
     }
   }

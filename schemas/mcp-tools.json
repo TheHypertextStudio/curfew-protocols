@@ -4,8 +4,14 @@
   "title": "MCPToolRegistry",
   "description": "Exact local and remote Curfew MCP registries. The const value is the versioned runtime manifest.",
   "definitions": {
-    "CanonicalUUID": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
-    "UTCInstant": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$" },
+    "CanonicalUUID": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "UTCInstant": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$"
+    },
     "RemoteCommandReceipt": {
       "description": "Structural projection of remote-command.json RemoteCommandReceipt used by both remote lock tool outputs. Keep this closed oneOf in lockstep with the canonical transport receipt.",
       "oneOf": [
@@ -52,7 +58,17 @@
             "deviceId": { "$ref": "#/definitions/CanonicalUUID" },
             "status": { "type": "string", "const": "rejected" },
             "resolvedAt": { "$ref": "#/definitions/UTCInstant" },
-            "rejectionCode": { "type": "string", "enum": ["ineligible", "stale_status", "out_of_order", "invalid_signature", "invalid_deadline", "device_unavailable"] }
+            "rejectionCode": {
+              "type": "string",
+              "enum": [
+                "ineligible",
+                "stale_status",
+                "out_of_order",
+                "invalid_signature",
+                "invalid_deadline",
+                "device_unavailable"
+              ]
+            }
           }
         },
         {
@@ -75,57 +91,107 @@
         "name": "curfew.status",
         "description": "Returns the current Curfew enforcement status for this Mac.",
         "requiredScopes": [],
-        "inputSchema": { "type": "object", "additionalProperties": false, "properties": {}, "required": [] },
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
         "outputSchema": { "type": "object" }
       },
       {
         "name": "curfew.schedule",
         "description": "Returns the full weekly Curfew schedule for this Mac.",
         "requiredScopes": [],
-        "inputSchema": { "type": "object", "additionalProperties": false, "properties": {}, "required": [] },
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
         "outputSchema": { "type": "object" }
       },
       {
         "name": "curfew.budget",
         "description": "Returns this week's local extension and override budget.",
         "requiredScopes": [],
-        "inputSchema": { "type": "object", "additionalProperties": false, "properties": {}, "required": [] },
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
         "outputSchema": { "type": "object" }
       },
       {
         "name": "curfew.activity",
         "description": "Returns recent activity events from this Mac.",
         "requiredScopes": [],
-        "inputSchema": { "type": "object", "additionalProperties": false, "properties": { "period": { "type": "string", "enum": ["today", "week"] } }, "required": [] },
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "period": { "type": "string", "enum": ["today", "week"] } },
+          "required": []
+        },
         "outputSchema": { "type": "object" }
       },
       {
         "name": "curfew.get_time_remaining",
         "description": "Returns the local machine's current lockout countdown.",
         "requiredScopes": [],
-        "inputSchema": { "type": "object", "additionalProperties": false, "properties": {}, "required": [] },
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
         "outputSchema": { "type": "object" }
       },
       {
         "name": "curfew.get_weekly_summary",
         "description": "Returns this Mac's weekly Curfew activity rollup.",
         "requiredScopes": [],
-        "inputSchema": { "type": "object", "additionalProperties": false, "properties": {}, "required": [] },
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
         "outputSchema": { "type": "object" }
       },
       {
         "name": "curfew.request_extension",
         "description": "Queues a local user-consent request for a work-session extension.",
         "requiredScopes": [],
-        "inputSchema": { "type": "object", "additionalProperties": false, "properties": { "reason": { "type": "string", "minLength": 1, "maxLength": 500 } }, "required": ["reason"] },
-        "outputSchema": { "type": "object", "additionalProperties": false, "properties": { "request_id": { "type": "string", "format": "uuid" } }, "required": ["request_id"] }
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "reason": { "type": "string", "minLength": 1, "maxLength": 500 } },
+          "required": ["reason"]
+        },
+        "outputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "request_id": { "type": "string", "format": "uuid" } },
+          "required": ["request_id"]
+        }
       },
       {
         "name": "curfew.request_override",
         "description": "Queues a local user-consent request for a timed override.",
         "requiredScopes": [],
-        "inputSchema": { "type": "object", "additionalProperties": false, "properties": { "reason": { "type": "string", "minLength": 50, "maxLength": 500 } }, "required": ["reason"] },
-        "outputSchema": { "type": "object", "additionalProperties": false, "properties": { "request_id": { "type": "string", "format": "uuid" } }, "required": ["request_id"] }
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "reason": { "type": "string", "minLength": 50, "maxLength": 500 } },
+          "required": ["reason"]
+        },
+        "outputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "request_id": { "type": "string", "format": "uuid" } },
+          "required": ["request_id"]
+        }
       },
       {
         "name": "curfew.set_schedule",
@@ -135,21 +201,41 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "weekday": { "type": "string", "enum": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] },
+            "weekday": {
+              "type": "string",
+              "enum": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+            },
             "lock_time": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
             "unlock_time": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
             "is_day_off": { "type": "boolean" }
           },
           "required": ["weekday", "lock_time"]
         },
-        "outputSchema": { "type": "object", "additionalProperties": false, "properties": { "request_id": { "type": "string", "format": "uuid" } }, "required": ["request_id"] }
+        "outputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "request_id": { "type": "string", "format": "uuid" } },
+          "required": ["request_id"]
+        }
       },
       {
         "name": "curfew.request_status",
         "description": "Returns the current state of a local pending request.",
         "requiredScopes": [],
-        "inputSchema": { "type": "object", "additionalProperties": false, "properties": { "request_id": { "type": "string", "format": "uuid" } }, "required": ["request_id"] },
-        "outputSchema": { "type": "object", "additionalProperties": false, "properties": { "status": { "type": "string", "enum": ["pending", "approved", "denied"] } }, "required": ["status"] }
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "request_id": { "type": "string", "format": "uuid" } },
+          "required": ["request_id"]
+        },
+        "outputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": { "type": "string", "enum": ["pending", "approved", "denied"] }
+          },
+          "required": ["status"]
+        }
       }
     ],
     "remoteTools": [
@@ -157,7 +243,12 @@
         "name": "list_devices",
         "description": "Lists routing, the owner-chosen remote-control alias, and a minimal reported enforcement snapshot. Encrypted device names and schedules remain private; wake-gate status is separate from Curfew lock status.",
         "requiredScopes": ["curfew:devices:read"],
-        "inputSchema": { "type": "object", "additionalProperties": false, "properties": {}, "required": [] },
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
         "outputSchema": {
           "type": "object",
           "additionalProperties": false,
@@ -169,9 +260,17 @@
                 "additionalProperties": false,
                 "properties": {
                   "deviceId": { "type": "string", "format": "uuid" },
-                  "remoteControlAlias": { "type": ["string", "null"], "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._-]{0,63}$" },
+                  "remoteControlAlias": {
+                    "type": ["string", "null"],
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._-]{0,63}$"
+                  },
                   "connectivity": { "type": "string", "enum": ["online", "offline"] },
-                  "wakeGate": { "type": "string", "enum": ["not_configured", "locked", "released"] },
+                  "wakeGate": {
+                    "type": "string",
+                    "enum": ["not_configured", "locked", "released"]
+                  },
                   "activeCampaignId": { "type": ["string", "null"], "format": "uuid" },
                   "statusVersion": { "type": "integer", "minimum": 1 },
                   "observedAt": { "type": "string", "format": "date-time" },
@@ -179,7 +278,10 @@
                     "type": "object",
                     "additionalProperties": false,
                     "properties": {
-                      "phase": { "type": "string", "enum": ["working", "warning", "locked", "day_off", "unknown"] },
+                      "phase": {
+                        "type": "string",
+                        "enum": ["working", "warning", "locked", "day_off", "unknown"]
+                      },
                       "activeLockoutEndsAt": { "type": ["string", "null"], "format": "date-time" },
                       "observedAt": { "type": "string", "format": "date-time" },
                       "receivedAt": { "type": "string", "format": "date-time" }
@@ -187,7 +289,14 @@
                     "required": ["phase", "activeLockoutEndsAt", "observedAt", "receivedAt"]
                   }
                 },
-                "required": ["deviceId", "remoteControlAlias", "connectivity", "wakeGate", "statusVersion", "observedAt"]
+                "required": [
+                  "deviceId",
+                  "remoteControlAlias",
+                  "connectivity",
+                  "wakeGate",
+                  "statusVersion",
+                  "observedAt"
+                ]
               }
             }
           },
@@ -198,7 +307,12 @@
         "name": "list_entitlements",
         "description": "Lists lifetime and subscription entitlements attached to this Curfew account.",
         "requiredScopes": ["curfew:entitlements:read"],
-        "inputSchema": { "type": "object", "additionalProperties": false, "properties": {}, "required": [] },
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
         "outputSchema": {
           "type": "object",
           "additionalProperties": false,
@@ -211,14 +325,40 @@
                 "properties": {
                   "entitlementId": { "type": "string", "format": "uuid" },
                   "kind": { "type": "string", "enum": ["lifetime", "subscription"] },
-                  "status": { "type": "string", "enum": ["active", "grace_period", "cancelled", "expired", "refunded", "revoked"] },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "grace_period",
+                      "cancelled",
+                      "expired",
+                      "refunded",
+                      "revoked"
+                    ]
+                  },
                   "productId": { "type": "string", "minLength": 1, "maxLength": 120 },
-                  "provenance": { "type": "string", "enum": ["signed_in_checkout", "guest_checkout", "signed_license_claim", "verified_checkout_claim", "legacy_email_match"] },
+                  "provenance": {
+                    "type": "string",
+                    "enum": [
+                      "signed_in_checkout",
+                      "guest_checkout",
+                      "signed_license_claim",
+                      "verified_checkout_claim",
+                      "legacy_email_match"
+                    ]
+                  },
                   "issuedAt": { "type": "string", "format": "date-time" },
                   "validUntil": { "type": ["string", "null"], "format": "date-time" },
                   "claimedAt": { "type": ["string", "null"], "format": "date-time" }
                 },
-                "required": ["entitlementId", "kind", "status", "productId", "provenance", "issuedAt"]
+                "required": [
+                  "entitlementId",
+                  "kind",
+                  "status",
+                  "productId",
+                  "provenance",
+                  "issuedAt"
+                ]
               }
             }
           },
@@ -229,7 +369,12 @@
         "name": "get_wake_status",
         "description": "Returns minimal server-readable wake campaign state; callback definitions and alarm settings remain encrypted.",
         "requiredScopes": ["curfew:wake:read"],
-        "inputSchema": { "type": "object", "additionalProperties": false, "properties": {}, "required": [] },
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
         "outputSchema": {
           "type": "object",
           "additionalProperties": false,
@@ -241,13 +386,35 @@
                   "additionalProperties": false,
                   "properties": {
                     "campaignId": { "type": "string", "format": "uuid" },
-                    "state": { "type": "string", "enum": ["scheduled", "ringing_attempt", "quiet_interval", "satisfied", "overridden"] },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "scheduled",
+                        "ringing_attempt",
+                        "quiet_interval",
+                        "satisfied",
+                        "overridden"
+                      ]
+                    },
                     "attemptNumber": { "type": "integer", "minimum": 0 },
-                    "selectedDeviceIds": { "type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true, "items": { "type": "string", "format": "uuid" } },
+                    "selectedDeviceIds": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 32,
+                      "uniqueItems": true,
+                      "items": { "type": "string", "format": "uuid" }
+                    },
                     "statusVersion": { "type": "integer", "minimum": 1 },
                     "updatedAt": { "type": "string", "format": "date-time" }
                   },
-                  "required": ["campaignId", "state", "attemptNumber", "selectedDeviceIds", "statusVersion", "updatedAt"]
+                  "required": [
+                    "campaignId",
+                    "state",
+                    "attemptNumber",
+                    "selectedDeviceIds",
+                    "statusVersion",
+                    "updatedAt"
+                  ]
                 },
                 { "type": "null" }
               ]
@@ -264,44 +431,131 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "requestId": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
-            "targetDeviceIds": { "type": "array", "minItems": 1, "maxItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" } },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "targetDeviceIds": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              }
+            },
             "reason": { "type": "string", "minLength": 1, "maxLength": 500 },
             "durationMinutes": { "type": "integer", "minimum": 5, "maximum": 60 },
-            "requestedAt": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$" },
-            "approvalMode": { "type": "string", "enum": ["approval_required", "preauthorized_direct"] }
+            "requestedAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$"
+            },
+            "approvalMode": {
+              "type": "string",
+              "enum": ["approval_required", "preauthorized_direct"]
+            }
           },
-          "required": ["requestId", "targetDeviceIds", "reason", "durationMinutes", "requestedAt", "approvalMode"]
+          "required": [
+            "requestId",
+            "targetDeviceIds",
+            "reason",
+            "durationMinutes",
+            "requestedAt",
+            "approvalMode"
+          ]
         },
         "outputSchema": {
-          "type": "object", "additionalProperties": false,
+          "type": "object",
+          "additionalProperties": false,
           "properties": {
-            "request": { "type": "object", "additionalProperties": false, "properties": {
-              "requestId": { "type": "string", "format": "uuid" },
-              "targetDeviceIds": { "type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true, "items": { "type": "string", "format": "uuid" } },
-              "reason": { "type": "string", "minLength": 1, "maxLength": 500 },
-              "durationMinutes": { "type": "integer", "minimum": 5, "maximum": 60 },
-              "requestedAt": { "type": "string", "format": "date-time" },
-              "approvalMode": { "type": "string", "enum": ["approval_required", "preauthorized_direct"] },
-              "oauthClientId": { "type": ["string", "null"], "minLength": 1, "maxLength": 200 }
-            }, "required": ["requestId", "targetDeviceIds", "reason", "durationMinutes", "requestedAt", "approvalMode"] },
+            "request": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "requestId": { "type": "string", "format": "uuid" },
+                "targetDeviceIds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 32,
+                  "uniqueItems": true,
+                  "items": { "type": "string", "format": "uuid" }
+                },
+                "reason": { "type": "string", "minLength": 1, "maxLength": 500 },
+                "durationMinutes": { "type": "integer", "minimum": 5, "maximum": 60 },
+                "requestedAt": { "type": "string", "format": "date-time" },
+                "approvalMode": {
+                  "type": "string",
+                  "enum": ["approval_required", "preauthorized_direct"]
+                },
+                "oauthClientId": { "type": ["string", "null"], "minLength": 1, "maxLength": 200 }
+              },
+              "required": [
+                "requestId",
+                "targetDeviceIds",
+                "reason",
+                "durationMinutes",
+                "requestedAt",
+                "approvalMode"
+              ]
+            },
             "status": { "type": "string", "enum": ["pending", "approved", "cancelled"] },
-            "override": { "type": "object", "additionalProperties": false, "properties": {
-              "overrideId": { "type": "string", "format": "uuid" },
-              "requestId": { "type": "string", "format": "uuid" },
-              "targetDeviceIds": { "type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true, "items": { "type": "string", "format": "uuid" } },
-              "reason": { "type": "string", "minLength": 1, "maxLength": 500 },
-              "durationMinutes": { "type": "integer", "minimum": 5, "maximum": 60 },
-              "startsAt": { "type": "string", "format": "date-time" },
-              "authorizedBy": { "type": "string", "enum": ["fresh_web_aal2", "mcp_user_approval", "mcp_preauthorized_client"] },
-              "status": { "type": "string", "enum": ["active", "expired", "cancelled"] }
-            }, "required": ["overrideId", "requestId", "targetDeviceIds", "reason", "durationMinutes", "startsAt", "authorizedBy", "status"] }
+            "override": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "overrideId": { "type": "string", "format": "uuid" },
+                "requestId": { "type": "string", "format": "uuid" },
+                "targetDeviceIds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 32,
+                  "uniqueItems": true,
+                  "items": { "type": "string", "format": "uuid" }
+                },
+                "reason": { "type": "string", "minLength": 1, "maxLength": 500 },
+                "durationMinutes": { "type": "integer", "minimum": 5, "maximum": 60 },
+                "startsAt": { "type": "string", "format": "date-time" },
+                "authorizedBy": {
+                  "type": "string",
+                  "enum": ["fresh_web_aal2", "mcp_user_approval", "mcp_preauthorized_client"]
+                },
+                "status": { "type": "string", "enum": ["active", "expired", "cancelled"] }
+              },
+              "required": [
+                "overrideId",
+                "requestId",
+                "targetDeviceIds",
+                "reason",
+                "durationMinutes",
+                "startsAt",
+                "authorizedBy",
+                "status"
+              ]
+            }
           },
           "required": ["request", "status"],
           "oneOf": [
             { "properties": { "status": { "const": "pending" }, "override": false } },
-            { "properties": { "status": { "const": "approved" }, "override": { "type": "object", "properties": { "status": { "enum": ["active", "expired"] } } } }, "required": ["override"] },
-            { "properties": { "status": { "const": "cancelled" }, "override": { "type": "object", "properties": { "status": { "const": "cancelled" } } } } }
+            {
+              "properties": {
+                "status": { "const": "approved" },
+                "override": {
+                  "type": "object",
+                  "properties": { "status": { "enum": ["active", "expired"] } }
+                }
+              },
+              "required": ["override"]
+            },
+            {
+              "properties": {
+                "status": { "const": "cancelled" },
+                "override": {
+                  "type": "object",
+                  "properties": { "status": { "const": "cancelled" } }
+                }
+              }
+            }
           ]
         }
       },
@@ -313,43 +567,114 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "requestId": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
+            "requestId": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
             "reason": { "type": "string", "minLength": 1, "maxLength": 500 },
             "durationMinutes": { "type": "integer", "minimum": 5, "maximum": 60 },
-            "requestedAt": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$" },
-            "approvalMode": { "type": "string", "enum": ["approval_required", "preauthorized_direct"] }
+            "requestedAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$"
+            },
+            "approvalMode": {
+              "type": "string",
+              "enum": ["approval_required", "preauthorized_direct"]
+            }
           },
           "required": ["requestId", "reason", "durationMinutes", "requestedAt", "approvalMode"]
         },
         "outputSchema": {
-          "type": "object", "additionalProperties": false,
+          "type": "object",
+          "additionalProperties": false,
           "properties": {
-            "request": { "type": "object", "additionalProperties": false, "properties": {
-              "requestId": { "type": "string", "format": "uuid" },
-              "targetDeviceIds": { "type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true, "items": { "type": "string", "format": "uuid" } },
-              "reason": { "type": "string", "minLength": 1, "maxLength": 500 },
-              "durationMinutes": { "type": "integer", "minimum": 5, "maximum": 60 },
-              "requestedAt": { "type": "string", "format": "date-time" },
-              "approvalMode": { "type": "string", "enum": ["approval_required", "preauthorized_direct"] },
-              "oauthClientId": { "type": ["string", "null"], "minLength": 1, "maxLength": 200 }
-            }, "required": ["requestId", "targetDeviceIds", "reason", "durationMinutes", "requestedAt", "approvalMode"] },
+            "request": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "requestId": { "type": "string", "format": "uuid" },
+                "targetDeviceIds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 32,
+                  "uniqueItems": true,
+                  "items": { "type": "string", "format": "uuid" }
+                },
+                "reason": { "type": "string", "minLength": 1, "maxLength": 500 },
+                "durationMinutes": { "type": "integer", "minimum": 5, "maximum": 60 },
+                "requestedAt": { "type": "string", "format": "date-time" },
+                "approvalMode": {
+                  "type": "string",
+                  "enum": ["approval_required", "preauthorized_direct"]
+                },
+                "oauthClientId": { "type": ["string", "null"], "minLength": 1, "maxLength": 200 }
+              },
+              "required": [
+                "requestId",
+                "targetDeviceIds",
+                "reason",
+                "durationMinutes",
+                "requestedAt",
+                "approvalMode"
+              ]
+            },
             "status": { "type": "string", "enum": ["pending", "approved", "cancelled"] },
-            "override": { "type": "object", "additionalProperties": false, "properties": {
-              "overrideId": { "type": "string", "format": "uuid" },
-              "requestId": { "type": "string", "format": "uuid" },
-              "targetDeviceIds": { "type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true, "items": { "type": "string", "format": "uuid" } },
-              "reason": { "type": "string", "minLength": 1, "maxLength": 500 },
-              "durationMinutes": { "type": "integer", "minimum": 5, "maximum": 60 },
-              "startsAt": { "type": "string", "format": "date-time" },
-              "authorizedBy": { "type": "string", "enum": ["fresh_web_aal2", "mcp_user_approval", "mcp_preauthorized_client"] },
-              "status": { "type": "string", "enum": ["active", "expired", "cancelled"] }
-            }, "required": ["overrideId", "requestId", "targetDeviceIds", "reason", "durationMinutes", "startsAt", "authorizedBy", "status"] }
+            "override": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "overrideId": { "type": "string", "format": "uuid" },
+                "requestId": { "type": "string", "format": "uuid" },
+                "targetDeviceIds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 32,
+                  "uniqueItems": true,
+                  "items": { "type": "string", "format": "uuid" }
+                },
+                "reason": { "type": "string", "minLength": 1, "maxLength": 500 },
+                "durationMinutes": { "type": "integer", "minimum": 5, "maximum": 60 },
+                "startsAt": { "type": "string", "format": "date-time" },
+                "authorizedBy": {
+                  "type": "string",
+                  "enum": ["fresh_web_aal2", "mcp_user_approval", "mcp_preauthorized_client"]
+                },
+                "status": { "type": "string", "enum": ["active", "expired", "cancelled"] }
+              },
+              "required": [
+                "overrideId",
+                "requestId",
+                "targetDeviceIds",
+                "reason",
+                "durationMinutes",
+                "startsAt",
+                "authorizedBy",
+                "status"
+              ]
+            }
           },
           "required": ["request", "status"],
           "oneOf": [
             { "properties": { "status": { "const": "pending" }, "override": false } },
-            { "properties": { "status": { "const": "approved" }, "override": { "type": "object", "properties": { "status": { "enum": ["active", "expired"] } } } }, "required": ["override"] },
-            { "properties": { "status": { "const": "cancelled" }, "override": { "type": "object", "properties": { "status": { "const": "cancelled" } } } } }
+            {
+              "properties": {
+                "status": { "const": "approved" },
+                "override": {
+                  "type": "object",
+                  "properties": { "status": { "enum": ["active", "expired"] } }
+                }
+              },
+              "required": ["override"]
+            },
+            {
+              "properties": {
+                "status": { "const": "cancelled" },
+                "override": {
+                  "type": "object",
+                  "properties": { "status": { "const": "cancelled" } }
+                }
+              }
+            }
           ]
         }
       },
@@ -357,36 +682,103 @@
         "name": "get_remote_unlock_request",
         "description": "Returns one remote unlock request and any resulting active override.",
         "requiredScopes": ["curfew:unlock:request"],
-        "inputSchema": { "type": "object", "additionalProperties": false, "properties": { "requestId": { "type": "string", "format": "uuid" } }, "required": ["requestId"] },
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "requestId": { "type": "string", "format": "uuid" } },
+          "required": ["requestId"]
+        },
         "outputSchema": {
-          "type": "object", "additionalProperties": false,
+          "type": "object",
+          "additionalProperties": false,
           "properties": {
-            "request": { "type": "object", "additionalProperties": false, "properties": {
-              "requestId": { "type": "string", "format": "uuid" },
-              "targetDeviceIds": { "type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true, "items": { "type": "string", "format": "uuid" } },
-              "reason": { "type": "string", "minLength": 1, "maxLength": 500 },
-              "durationMinutes": { "type": "integer", "minimum": 5, "maximum": 60 },
-              "requestedAt": { "type": "string", "format": "date-time" },
-              "approvalMode": { "type": "string", "enum": ["approval_required", "preauthorized_direct"] },
-              "oauthClientId": { "type": ["string", "null"], "minLength": 1, "maxLength": 200 }
-            }, "required": ["requestId", "targetDeviceIds", "reason", "durationMinutes", "requestedAt", "approvalMode"] },
+            "request": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "requestId": { "type": "string", "format": "uuid" },
+                "targetDeviceIds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 32,
+                  "uniqueItems": true,
+                  "items": { "type": "string", "format": "uuid" }
+                },
+                "reason": { "type": "string", "minLength": 1, "maxLength": 500 },
+                "durationMinutes": { "type": "integer", "minimum": 5, "maximum": 60 },
+                "requestedAt": { "type": "string", "format": "date-time" },
+                "approvalMode": {
+                  "type": "string",
+                  "enum": ["approval_required", "preauthorized_direct"]
+                },
+                "oauthClientId": { "type": ["string", "null"], "minLength": 1, "maxLength": 200 }
+              },
+              "required": [
+                "requestId",
+                "targetDeviceIds",
+                "reason",
+                "durationMinutes",
+                "requestedAt",
+                "approvalMode"
+              ]
+            },
             "status": { "type": "string", "enum": ["pending", "approved", "cancelled"] },
-            "override": { "type": "object", "additionalProperties": false, "properties": {
-              "overrideId": { "type": "string", "format": "uuid" },
-              "requestId": { "type": "string", "format": "uuid" },
-              "targetDeviceIds": { "type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true, "items": { "type": "string", "format": "uuid" } },
-              "reason": { "type": "string", "minLength": 1, "maxLength": 500 },
-              "durationMinutes": { "type": "integer", "minimum": 5, "maximum": 60 },
-              "startsAt": { "type": "string", "format": "date-time" },
-              "authorizedBy": { "type": "string", "enum": ["fresh_web_aal2", "mcp_user_approval", "mcp_preauthorized_client"] },
-              "status": { "type": "string", "enum": ["active", "expired", "cancelled"] }
-            }, "required": ["overrideId", "requestId", "targetDeviceIds", "reason", "durationMinutes", "startsAt", "authorizedBy", "status"] }
+            "override": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "overrideId": { "type": "string", "format": "uuid" },
+                "requestId": { "type": "string", "format": "uuid" },
+                "targetDeviceIds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 32,
+                  "uniqueItems": true,
+                  "items": { "type": "string", "format": "uuid" }
+                },
+                "reason": { "type": "string", "minLength": 1, "maxLength": 500 },
+                "durationMinutes": { "type": "integer", "minimum": 5, "maximum": 60 },
+                "startsAt": { "type": "string", "format": "date-time" },
+                "authorizedBy": {
+                  "type": "string",
+                  "enum": ["fresh_web_aal2", "mcp_user_approval", "mcp_preauthorized_client"]
+                },
+                "status": { "type": "string", "enum": ["active", "expired", "cancelled"] }
+              },
+              "required": [
+                "overrideId",
+                "requestId",
+                "targetDeviceIds",
+                "reason",
+                "durationMinutes",
+                "startsAt",
+                "authorizedBy",
+                "status"
+              ]
+            }
           },
           "required": ["request", "status"],
           "oneOf": [
             { "properties": { "status": { "const": "pending" }, "override": false } },
-            { "properties": { "status": { "const": "approved" }, "override": { "type": "object", "properties": { "status": { "enum": ["active", "expired"] } } } }, "required": ["override"] },
-            { "properties": { "status": { "const": "cancelled" }, "override": { "type": "object", "properties": { "status": { "const": "cancelled" } } } } }
+            {
+              "properties": {
+                "status": { "const": "approved" },
+                "override": {
+                  "type": "object",
+                  "properties": { "status": { "enum": ["active", "expired"] } }
+                }
+              },
+              "required": ["override"]
+            },
+            {
+              "properties": {
+                "status": { "const": "cancelled" },
+                "override": {
+                  "type": "object",
+                  "properties": { "status": { "const": "cancelled" } }
+                }
+              }
+            }
           ]
         }
       },
@@ -395,13 +787,20 @@
         "description": "Lists pending remote unlock request IDs created by this exact OAuth client, in bounded pages, so an MCP App can recover cancellation after a remount.",
         "requiredScopes": ["curfew:unlock:request"],
         "inputSchema": {
-          "type": "object", "additionalProperties": false,
+          "type": "object",
+          "additionalProperties": false,
           "properties": { "cursor": { "type": "string", "format": "uuid" } }
         },
         "outputSchema": {
-          "type": "object", "additionalProperties": false,
+          "type": "object",
+          "additionalProperties": false,
           "properties": {
-            "requestIds": { "type": "array", "maxItems": 32, "uniqueItems": true, "items": { "type": "string", "format": "uuid" } },
+            "requestIds": {
+              "type": "array",
+              "maxItems": 32,
+              "uniqueItems": true,
+              "items": { "type": "string", "format": "uuid" }
+            },
             "nextCursor": { "type": "string", "format": "uuid" }
           },
           "required": ["requestIds"]
@@ -411,7 +810,12 @@
         "name": "cancel_remote_unlock",
         "description": "Cancels a pending request or active bounded remote override.",
         "requiredScopes": ["curfew:unlock:request"],
-        "inputSchema": { "type": "object", "additionalProperties": false, "properties": { "requestId": { "type": "string", "format": "uuid" } }, "required": ["requestId"] },
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "requestId": { "type": "string", "format": "uuid" } },
+          "required": ["requestId"]
+        },
         "outputSchema": {
           "type": "object",
           "additionalProperties": false,
@@ -430,9 +834,21 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "commandId": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
+            "commandId": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
             "idempotencyKey": { "type": "string", "pattern": "^[A-Za-z0-9_-]{22,86}$" },
-            "deviceIds": { "type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true, "items": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" } },
+            "deviceIds": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              }
+            },
             "durationSeconds": { "type": "integer", "minimum": 300, "maximum": 43200 }
           },
           "required": ["commandId", "idempotencyKey", "deviceIds", "durationSeconds"]
@@ -440,16 +856,84 @@
         "outputSchema": {
           "type": "object",
           "definitions": {
-            "CanonicalUUID": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
-            "UTCInstant": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$" },
+            "CanonicalUUID": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "UTCInstant": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$"
+            },
             "RemoteCommandReceipt": {
               "description": "Structural projection of remote-command.json RemoteCommandReceipt used by both remote lock tool outputs. Keep this closed oneOf in lockstep with the canonical transport receipt.",
               "oneOf": [
-                { "type": "object", "additionalProperties": false, "required": ["commandId", "deviceId", "status", "queuedAt"], "properties": { "commandId": { "$ref": "#/definitions/CanonicalUUID" }, "deviceId": { "$ref": "#/definitions/CanonicalUUID" }, "status": { "type": "string", "const": "queued" }, "queuedAt": { "$ref": "#/definitions/UTCInstant" } } },
-                { "type": "object", "additionalProperties": false, "required": ["commandId", "deviceId", "status", "deliveredAt"], "properties": { "commandId": { "$ref": "#/definitions/CanonicalUUID" }, "deviceId": { "$ref": "#/definitions/CanonicalUUID" }, "status": { "type": "string", "const": "delivered" }, "deliveredAt": { "$ref": "#/definitions/UTCInstant" } } },
-                { "type": "object", "additionalProperties": false, "required": ["commandId", "deviceId", "status", "resolvedAt", "appliedDeadline"], "properties": { "commandId": { "$ref": "#/definitions/CanonicalUUID" }, "deviceId": { "$ref": "#/definitions/CanonicalUUID" }, "status": { "type": "string", "const": "applied" }, "resolvedAt": { "$ref": "#/definitions/UTCInstant" }, "appliedDeadline": { "$ref": "#/definitions/UTCInstant" } } },
-                { "type": "object", "additionalProperties": false, "required": ["commandId", "deviceId", "status", "resolvedAt", "rejectionCode"], "properties": { "commandId": { "$ref": "#/definitions/CanonicalUUID" }, "deviceId": { "$ref": "#/definitions/CanonicalUUID" }, "status": { "type": "string", "const": "rejected" }, "resolvedAt": { "$ref": "#/definitions/UTCInstant" }, "rejectionCode": { "type": "string", "enum": ["ineligible", "stale_status", "out_of_order", "invalid_signature", "invalid_deadline", "device_unavailable"] } } },
-                { "type": "object", "additionalProperties": false, "required": ["commandId", "deviceId", "status", "resolvedAt"], "properties": { "commandId": { "$ref": "#/definitions/CanonicalUUID" }, "deviceId": { "$ref": "#/definitions/CanonicalUUID" }, "status": { "type": "string", "const": "expired" }, "resolvedAt": { "$ref": "#/definitions/UTCInstant" } } }
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["commandId", "deviceId", "status", "queuedAt"],
+                  "properties": {
+                    "commandId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "deviceId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "status": { "type": "string", "const": "queued" },
+                    "queuedAt": { "$ref": "#/definitions/UTCInstant" }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["commandId", "deviceId", "status", "deliveredAt"],
+                  "properties": {
+                    "commandId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "deviceId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "status": { "type": "string", "const": "delivered" },
+                    "deliveredAt": { "$ref": "#/definitions/UTCInstant" }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["commandId", "deviceId", "status", "resolvedAt", "appliedDeadline"],
+                  "properties": {
+                    "commandId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "deviceId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "status": { "type": "string", "const": "applied" },
+                    "resolvedAt": { "$ref": "#/definitions/UTCInstant" },
+                    "appliedDeadline": { "$ref": "#/definitions/UTCInstant" }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["commandId", "deviceId", "status", "resolvedAt", "rejectionCode"],
+                  "properties": {
+                    "commandId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "deviceId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "status": { "type": "string", "const": "rejected" },
+                    "resolvedAt": { "$ref": "#/definitions/UTCInstant" },
+                    "rejectionCode": {
+                      "type": "string",
+                      "enum": [
+                        "ineligible",
+                        "stale_status",
+                        "out_of_order",
+                        "invalid_signature",
+                        "invalid_deadline",
+                        "device_unavailable"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["commandId", "deviceId", "status", "resolvedAt"],
+                  "properties": {
+                    "commandId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "deviceId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "status": { "type": "string", "const": "expired" },
+                    "resolvedAt": { "$ref": "#/definitions/UTCInstant" }
+                  }
+                }
               ]
             }
           },
@@ -473,7 +957,10 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "commandId": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
+            "commandId": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
             "idempotencyKey": { "type": "string", "pattern": "^[A-Za-z0-9_-]{22,86}$" },
             "durationSeconds": { "type": "integer", "minimum": 300, "maximum": 43200 }
           },
@@ -482,16 +969,84 @@
         "outputSchema": {
           "type": "object",
           "definitions": {
-            "CanonicalUUID": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
-            "UTCInstant": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$" },
+            "CanonicalUUID": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "UTCInstant": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$"
+            },
             "RemoteCommandReceipt": {
               "description": "Structural projection of remote-command.json RemoteCommandReceipt used by both remote lock tool outputs. Keep this closed oneOf in lockstep with the canonical transport receipt.",
               "oneOf": [
-                { "type": "object", "additionalProperties": false, "required": ["commandId", "deviceId", "status", "queuedAt"], "properties": { "commandId": { "$ref": "#/definitions/CanonicalUUID" }, "deviceId": { "$ref": "#/definitions/CanonicalUUID" }, "status": { "type": "string", "const": "queued" }, "queuedAt": { "$ref": "#/definitions/UTCInstant" } } },
-                { "type": "object", "additionalProperties": false, "required": ["commandId", "deviceId", "status", "deliveredAt"], "properties": { "commandId": { "$ref": "#/definitions/CanonicalUUID" }, "deviceId": { "$ref": "#/definitions/CanonicalUUID" }, "status": { "type": "string", "const": "delivered" }, "deliveredAt": { "$ref": "#/definitions/UTCInstant" } } },
-                { "type": "object", "additionalProperties": false, "required": ["commandId", "deviceId", "status", "resolvedAt", "appliedDeadline"], "properties": { "commandId": { "$ref": "#/definitions/CanonicalUUID" }, "deviceId": { "$ref": "#/definitions/CanonicalUUID" }, "status": { "type": "string", "const": "applied" }, "resolvedAt": { "$ref": "#/definitions/UTCInstant" }, "appliedDeadline": { "$ref": "#/definitions/UTCInstant" } } },
-                { "type": "object", "additionalProperties": false, "required": ["commandId", "deviceId", "status", "resolvedAt", "rejectionCode"], "properties": { "commandId": { "$ref": "#/definitions/CanonicalUUID" }, "deviceId": { "$ref": "#/definitions/CanonicalUUID" }, "status": { "type": "string", "const": "rejected" }, "resolvedAt": { "$ref": "#/definitions/UTCInstant" }, "rejectionCode": { "type": "string", "enum": ["ineligible", "stale_status", "out_of_order", "invalid_signature", "invalid_deadline", "device_unavailable"] } } },
-                { "type": "object", "additionalProperties": false, "required": ["commandId", "deviceId", "status", "resolvedAt"], "properties": { "commandId": { "$ref": "#/definitions/CanonicalUUID" }, "deviceId": { "$ref": "#/definitions/CanonicalUUID" }, "status": { "type": "string", "const": "expired" }, "resolvedAt": { "$ref": "#/definitions/UTCInstant" } } }
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["commandId", "deviceId", "status", "queuedAt"],
+                  "properties": {
+                    "commandId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "deviceId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "status": { "type": "string", "const": "queued" },
+                    "queuedAt": { "$ref": "#/definitions/UTCInstant" }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["commandId", "deviceId", "status", "deliveredAt"],
+                  "properties": {
+                    "commandId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "deviceId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "status": { "type": "string", "const": "delivered" },
+                    "deliveredAt": { "$ref": "#/definitions/UTCInstant" }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["commandId", "deviceId", "status", "resolvedAt", "appliedDeadline"],
+                  "properties": {
+                    "commandId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "deviceId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "status": { "type": "string", "const": "applied" },
+                    "resolvedAt": { "$ref": "#/definitions/UTCInstant" },
+                    "appliedDeadline": { "$ref": "#/definitions/UTCInstant" }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["commandId", "deviceId", "status", "resolvedAt", "rejectionCode"],
+                  "properties": {
+                    "commandId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "deviceId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "status": { "type": "string", "const": "rejected" },
+                    "resolvedAt": { "$ref": "#/definitions/UTCInstant" },
+                    "rejectionCode": {
+                      "type": "string",
+                      "enum": [
+                        "ineligible",
+                        "stale_status",
+                        "out_of_order",
+                        "invalid_signature",
+                        "invalid_deadline",
+                        "device_unavailable"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["commandId", "deviceId", "status", "resolvedAt"],
+                  "properties": {
+                    "commandId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "deviceId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "status": { "type": "string", "const": "expired" },
+                    "resolvedAt": { "$ref": "#/definitions/UTCInstant" }
+                  }
+                }
               ]
             }
           },
@@ -513,30 +1068,106 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "commandId": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" }
+            "commandId": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
           },
           "required": ["commandId"]
         },
         "outputSchema": {
           "type": "object",
           "definitions": {
-            "CanonicalUUID": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
-            "UTCInstant": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$" },
+            "CanonicalUUID": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "UTCInstant": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$"
+            },
             "RemoteCommandReceipt": {
               "description": "Structural projection of remote-command.json RemoteCommandReceipt. Keep this closed stage-specific union in lockstep with the transport receipt.",
               "oneOf": [
-                { "type": "object", "additionalProperties": false, "required": ["commandId", "deviceId", "status", "queuedAt"], "properties": { "commandId": { "$ref": "#/definitions/CanonicalUUID" }, "deviceId": { "$ref": "#/definitions/CanonicalUUID" }, "status": { "type": "string", "const": "queued" }, "queuedAt": { "$ref": "#/definitions/UTCInstant" } } },
-                { "type": "object", "additionalProperties": false, "required": ["commandId", "deviceId", "status", "deliveredAt"], "properties": { "commandId": { "$ref": "#/definitions/CanonicalUUID" }, "deviceId": { "$ref": "#/definitions/CanonicalUUID" }, "status": { "type": "string", "const": "delivered" }, "deliveredAt": { "$ref": "#/definitions/UTCInstant" } } },
-                { "type": "object", "additionalProperties": false, "required": ["commandId", "deviceId", "status", "resolvedAt", "appliedDeadline"], "properties": { "commandId": { "$ref": "#/definitions/CanonicalUUID" }, "deviceId": { "$ref": "#/definitions/CanonicalUUID" }, "status": { "type": "string", "const": "applied" }, "resolvedAt": { "$ref": "#/definitions/UTCInstant" }, "appliedDeadline": { "$ref": "#/definitions/UTCInstant" } } },
-                { "type": "object", "additionalProperties": false, "required": ["commandId", "deviceId", "status", "resolvedAt", "rejectionCode"], "properties": { "commandId": { "$ref": "#/definitions/CanonicalUUID" }, "deviceId": { "$ref": "#/definitions/CanonicalUUID" }, "status": { "type": "string", "const": "rejected" }, "resolvedAt": { "$ref": "#/definitions/UTCInstant" }, "rejectionCode": { "type": "string", "enum": ["ineligible", "stale_status", "out_of_order", "invalid_signature", "invalid_deadline", "device_unavailable"] } } },
-                { "type": "object", "additionalProperties": false, "required": ["commandId", "deviceId", "status", "resolvedAt"], "properties": { "commandId": { "$ref": "#/definitions/CanonicalUUID" }, "deviceId": { "$ref": "#/definitions/CanonicalUUID" }, "status": { "type": "string", "const": "expired" }, "resolvedAt": { "$ref": "#/definitions/UTCInstant" } } }
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["commandId", "deviceId", "status", "queuedAt"],
+                  "properties": {
+                    "commandId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "deviceId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "status": { "type": "string", "const": "queued" },
+                    "queuedAt": { "$ref": "#/definitions/UTCInstant" }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["commandId", "deviceId", "status", "deliveredAt"],
+                  "properties": {
+                    "commandId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "deviceId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "status": { "type": "string", "const": "delivered" },
+                    "deliveredAt": { "$ref": "#/definitions/UTCInstant" }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["commandId", "deviceId", "status", "resolvedAt", "appliedDeadline"],
+                  "properties": {
+                    "commandId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "deviceId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "status": { "type": "string", "const": "applied" },
+                    "resolvedAt": { "$ref": "#/definitions/UTCInstant" },
+                    "appliedDeadline": { "$ref": "#/definitions/UTCInstant" }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["commandId", "deviceId", "status", "resolvedAt", "rejectionCode"],
+                  "properties": {
+                    "commandId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "deviceId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "status": { "type": "string", "const": "rejected" },
+                    "resolvedAt": { "$ref": "#/definitions/UTCInstant" },
+                    "rejectionCode": {
+                      "type": "string",
+                      "enum": [
+                        "ineligible",
+                        "stale_status",
+                        "out_of_order",
+                        "invalid_signature",
+                        "invalid_deadline",
+                        "device_unavailable"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["commandId", "deviceId", "status", "resolvedAt"],
+                  "properties": {
+                    "commandId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "deviceId": { "$ref": "#/definitions/CanonicalUUID" },
+                    "status": { "type": "string", "const": "expired" },
+                    "resolvedAt": { "$ref": "#/definitions/UTCInstant" }
+                  }
+                }
               ]
             }
           },
           "additionalProperties": false,
           "properties": {
             "requestCommandId": { "$ref": "#/definitions/CanonicalUUID" },
-            "receipts": { "type": "array", "minItems": 1, "maxItems": 32, "items": { "$ref": "#/definitions/RemoteCommandReceipt" } }
+            "receipts": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": { "$ref": "#/definitions/RemoteCommandReceipt" }
+            }
           },
           "required": ["requestCommandId", "receipts"]
         }
@@ -544,10 +1175,7 @@
       {
         "name": "prepare_remote_lock",
         "description": "Preparation only: collects missing device selection and lock duration through standard MCP elicitation, then returns complete bounded inputs for review. Does not queue a lock or change device enforcement.",
-        "requiredScopes": [
-          "curfew:devices:read",
-          "curfew:lock:device"
-        ],
+        "requiredScopes": ["curfew:devices:read", "curfew:lock:device"],
         "inputSchema": {
           "type": "object",
           "additionalProperties": false,
@@ -590,19 +1218,13 @@
               "maximum": 720
             }
           },
-          "required": [
-            "deviceIds",
-            "durationMinutes"
-          ]
+          "required": ["deviceIds", "durationMinutes"]
         }
       },
       {
         "name": "prepare_remote_unlock",
         "description": "Preparation only: collects missing device selection, duration, and reason through standard MCP elicitation, then returns a canonical approval-required request for review. Does not submit or approve an unlock, create an override, or grant direct-unlock authority.",
-        "requiredScopes": [
-          "curfew:devices:read",
-          "curfew:unlock:request"
-        ],
+        "requiredScopes": ["curfew:devices:read", "curfew:unlock:request"],
         "inputSchema": {
           "type": "object",
           "additionalProperties": false,
@@ -679,19 +1301,14 @@
                   "const": "approval_required"
                 },
                 "oauthClientId": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
+                  "type": ["string", "null"],
                   "minLength": 1,
                   "maxLength": 200
                 }
               }
             }
           },
-          "required": [
-            "request"
-          ]
+          "required": ["request"]
         }
       }
     ]

@@ -29,7 +29,9 @@ describe('account schedule payload', () => {
     expect(schema.definitions.AccountScheduleV1).toBeDefined();
     const validate = await definitionValidator('schedule.json', 'AccountScheduleV1');
     expect(validate(schedule), JSON.stringify(validate.errors)).toBe(true);
-    const { hoursLimitMinutes: _limit, exception: _exception, ...omitted } = timeDay;
+    const omitted = Object.fromEntries(
+      Object.entries(timeDay).filter(([key]) => key !== 'hoursLimitMinutes' && key !== 'exception'),
+    );
     expect(validate({ ...schedule, days: { ...schedule.days, monday: omitted } })).toBe(true);
   });
 
@@ -37,7 +39,9 @@ describe('account schedule payload', () => {
     const schema = await readSchema('schedule.json');
     expect(schema.definitions.AccountScheduleV1).toBeDefined();
     const validate = await definitionValidator('schedule.json', 'AccountScheduleV1');
-    const { sunday: _sunday, ...sixDays } = schedule.days;
+    const sixDays = Object.fromEntries(
+      Object.entries(schedule.days).filter(([day]) => day !== 'sunday'),
+    );
     expect(validate({ ...schedule, days: sixDays })).toBe(false);
     expect(validate({ ...schedule, deviceId: 'device' })).toBe(false);
     expect(validate({ ...schedule, schemaVersion: 2 })).toBe(false);

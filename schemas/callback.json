@@ -42,7 +42,12 @@
       "properties": {
         "callbackId": { "$ref": "#/definitions/CanonicalUUID" },
         "displayLabel": { "type": "string", "minLength": 1, "maxLength": 80 },
-        "endpoint": { "type": "string", "format": "uri", "pattern": "^https://", "maxLength": 2048 },
+        "endpoint": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://",
+          "maxLength": 2048
+        },
         "secret": { "$ref": "#/definitions/Base64URLSHA256" },
         "pollPolicy": { "$ref": "#/definitions/CallbackPollPolicy" },
         "actionUrl": { "type": ["string", "null"], "format": "uri", "maxLength": 2048 }
@@ -52,7 +57,15 @@
       "description": "Canonical JSON POST challenge authenticated with the HKDF-derived curfew-callback-request-v1 key. Redirects are not followed. campaignStartedAt lets a condition prove its observation began after this campaign; challengedAt and nonce are newly generated for every poll; campaignId and nonce bind the response to exactly one poll.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["campaignId", "callbackId", "campaignStartedAt", "nonce", "challengedAt", "expiresAt", "mac"],
+      "required": [
+        "campaignId",
+        "callbackId",
+        "campaignStartedAt",
+        "nonce",
+        "challengedAt",
+        "expiresAt",
+        "mac"
+      ],
       "properties": {
         "campaignId": { "$ref": "#/definitions/CanonicalUUID" },
         "callbackId": { "$ref": "#/definitions/CanonicalUUID" },
@@ -81,7 +94,13 @@
       "description": "Post-verification view. Consumers construct this only after matching campaign and nonce, checking timestamp freshness and expiry, verifying the response-purpose MAC, and atomically consuming the nonce.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["receipt", "campaignDisposition", "nonceDisposition", "timestampDisposition", "macDisposition"],
+      "required": [
+        "receipt",
+        "campaignDisposition",
+        "nonceDisposition",
+        "timestampDisposition",
+        "macDisposition"
+      ],
       "properties": {
         "receipt": { "$ref": "#/definitions/CallbackReceipt" },
         "campaignDisposition": { "type": "string", "const": "matched" },
