@@ -2,6 +2,15 @@ schema: 1
 product: curfew-protocols
 repository: TheHypertextStudio/curfew-protocols
 owner_repository: TheHypertextStudio/curfew-protocols
+commit_scopes:
+  protocols: The wire contracts that Curfew, Curfew Sync and assistants share
+  docs: The guides for people who build against the protocols
+  ci:
+    description: The pipeline that checks and publishes every change
+    technical: true
+commit_identity:
+  profile: personal
+  allowed_emails: [willie@williecubed.me]
 components:
   - id: typescript
     kind: pnpm
