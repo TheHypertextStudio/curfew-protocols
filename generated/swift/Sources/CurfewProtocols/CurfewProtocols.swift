@@ -20,6 +20,7 @@
 //   let curfewScheduleContract = try CurfewScheduleContract(json)
 //   let deviceSyncContract = try DeviceSyncContract(json)
 //   let internalDeviceIdentityClaims = try InternalDeviceIdentityClaims(json)
+//   let curfewWorkBlockContract = try CurfewWorkBlockContract(json)
 
 import Foundation
 
@@ -6437,6 +6438,176 @@ public extension InternalDeviceIdentityClaims {
 
 public enum Audience: String, Codable {
     case curfewUserCoordinator = "curfew-user-coordinator"
+}
+
+/// Requests that start or extend a work block on the owner's Mac from the CLI, the local MCP
+/// server, or the loopback HTTP endpoint. A request can only start or extend a block;
+/// nothing in this contract ends or shortens one.
+// MARK: - CurfewWorkBlockContract
+public struct CurfewWorkBlockContract: Codable {
+    public let request: WorkBlockStartRequest?
+    public let result: WorkBlockStartResult?
+
+    public init(request: WorkBlockStartRequest?, result: WorkBlockStartResult?) {
+        self.request = request
+        self.result = result
+    }
+}
+
+// MARK: CurfewWorkBlockContract convenience initializers and mutators
+
+public extension CurfewWorkBlockContract {
+    init(data: Data) throws {
+        self = try newJSONDecoder().decode(CurfewWorkBlockContract.self, from: data)
+    }
+
+    init(_ json: String, using encoding: String.Encoding = .utf8) throws {
+        guard let data = json.data(using: encoding) else {
+            throw NSError(domain: "JSONDecoding", code: 0, userInfo: nil)
+        }
+        try self.init(data: data)
+    }
+
+    init(fromURL url: URL) throws {
+        try self.init(data: try Data(contentsOf: url))
+    }
+
+    func with(
+        request: WorkBlockStartRequest?? = nil,
+        result: WorkBlockStartResult?? = nil
+    ) -> CurfewWorkBlockContract {
+        return CurfewWorkBlockContract(
+            request: request ?? self.request,
+            result: result ?? self.result
+        )
+    }
+
+    func jsonData() throws -> Data {
+        return try newJSONEncoder().encode(self)
+    }
+
+    func jsonString(encoding: String.Encoding = .utf8) throws -> String? {
+        return String(data: try self.jsonData(), encoding: encoding)
+    }
+}
+
+/// Starts a block for the named profile that runs until `until`. If a block from the same
+/// trigger is already running for that profile, a later `until` extends it and an earlier
+/// one changes nothing.
+// MARK: - WorkBlockStartRequest
+public struct WorkBlockStartRequest: Codable {
+    public let profile: String
+    public let schemaVersion: SchemaVersion
+    public let until: String
+
+    public init(profile: String, schemaVersion: SchemaVersion, until: String) {
+        self.profile = profile
+        self.schemaVersion = schemaVersion
+        self.until = until
+    }
+}
+
+// MARK: WorkBlockStartRequest convenience initializers and mutators
+
+public extension WorkBlockStartRequest {
+    init(data: Data) throws {
+        self = try newJSONDecoder().decode(WorkBlockStartRequest.self, from: data)
+    }
+
+    init(_ json: String, using encoding: String.Encoding = .utf8) throws {
+        guard let data = json.data(using: encoding) else {
+            throw NSError(domain: "JSONDecoding", code: 0, userInfo: nil)
+        }
+        try self.init(data: data)
+    }
+
+    init(fromURL url: URL) throws {
+        try self.init(data: try Data(contentsOf: url))
+    }
+
+    func with(
+        profile: String? = nil,
+        schemaVersion: SchemaVersion? = nil,
+        until: String? = nil
+    ) -> WorkBlockStartRequest {
+        return WorkBlockStartRequest(
+            profile: profile ?? self.profile,
+            schemaVersion: schemaVersion ?? self.schemaVersion,
+            until: until ?? self.until
+        )
+    }
+
+    func jsonData() throws -> Data {
+        return try newJSONEncoder().encode(self)
+    }
+
+    func jsonString(encoding: String.Encoding = .utf8) throws -> String? {
+        return String(data: try self.jsonData(), encoding: encoding)
+    }
+}
+
+public enum SchemaVersion: String, Codable {
+    case workBlockStart1 = "work-block-start/1"
+}
+
+/// What the request did. `until` is the block's planned end after the request, which is
+/// never earlier than it was before.
+// MARK: - WorkBlockStartResult
+public struct WorkBlockStartResult: Codable {
+    public let profile: String
+    public let status: ResultStatus
+    public let until: String
+
+    public init(profile: String, status: ResultStatus, until: String) {
+        self.profile = profile
+        self.status = status
+        self.until = until
+    }
+}
+
+// MARK: WorkBlockStartResult convenience initializers and mutators
+
+public extension WorkBlockStartResult {
+    init(data: Data) throws {
+        self = try newJSONDecoder().decode(WorkBlockStartResult.self, from: data)
+    }
+
+    init(_ json: String, using encoding: String.Encoding = .utf8) throws {
+        guard let data = json.data(using: encoding) else {
+            throw NSError(domain: "JSONDecoding", code: 0, userInfo: nil)
+        }
+        try self.init(data: data)
+    }
+
+    init(fromURL url: URL) throws {
+        try self.init(data: try Data(contentsOf: url))
+    }
+
+    func with(
+        profile: String? = nil,
+        status: ResultStatus? = nil,
+        until: String? = nil
+    ) -> WorkBlockStartResult {
+        return WorkBlockStartResult(
+            profile: profile ?? self.profile,
+            status: status ?? self.status,
+            until: until ?? self.until
+        )
+    }
+
+    func jsonData() throws -> Data {
+        return try newJSONEncoder().encode(self)
+    }
+
+    func jsonString(encoding: String.Encoding = .utf8) throws -> String? {
+        return String(data: try self.jsonData(), encoding: encoding)
+    }
+}
+
+public enum ResultStatus: String, Codable {
+    case extended = "extended"
+    case started = "started"
+    case unchanged = "unchanged"
 }
 
 // MARK: - Helper functions for creating encoders and decoders

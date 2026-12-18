@@ -10,6 +10,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
 
 - Build the generated Kotlin/JVM artifact with Kotlin 2.4.21 and Gradle 9.9.2, the Studio standard toolchain.
 
+## [0.0.17] — 2026-12-18
+
+### Added
+
+- Define `WorkBlockStartRequest` and `WorkBlockStartResult` in `work-block.json`. The CLI, the local MCP server and the loopback HTTP endpoint on the Mac all accept the same request: a saved profile name and an end time. A request starts a block or extends a running one. The contract has no way to end or shorten a block.
+- Register the local MCP tool `curfew.start_work_block` with the same input shape.
+
+### Migration
+
+- Publish this version before the Curfew app pins it. Older consumers do not offer the tool and ignore the new schema.
+
 ## [0.0.16] — 2026-11-10
 
 ### Added

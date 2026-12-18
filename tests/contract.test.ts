@@ -38,7 +38,7 @@ describe('schemas', () => {
     );
   });
 
-  it('mcp-tools.json names exactly the 10 tools curfew-mcp exposes', async () => {
+  it('mcp-tools.json names exactly the 11 tools curfew-mcp exposes', async () => {
     const raw = await readFile(join(repoRoot, 'schemas', 'mcp-tools.json'), 'utf8');
     const parsed = JSON.parse(raw);
     const tools = parsed.const?.tools as Array<{ name: string }> | undefined;
@@ -55,6 +55,7 @@ describe('schemas', () => {
         'curfew.request_status',
         'curfew.schedule',
         'curfew.set_schedule',
+        'curfew.start_work_block',
         'curfew.status',
       ].sort(),
     );
