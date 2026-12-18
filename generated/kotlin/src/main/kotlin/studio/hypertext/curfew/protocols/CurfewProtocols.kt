@@ -20,6 +20,7 @@
 // val curfewScheduleContract       = json.parse(CurfewScheduleContract.serializer(), jsonString)
 // val deviceSyncContract           = json.parse(DeviceSyncContract.serializer(), jsonString)
 // val internalDeviceIdentityClaims = json.parse(InternalDeviceIdentityClaims.serializer(), jsonString)
+// val curfewWorkBlockContract      = json.parse(CurfewWorkBlockContract.serializer(), jsonString)
 
 package studio.hypertext.curfew.protocols
 
@@ -1760,6 +1761,52 @@ data class InternalDeviceIdentityClaims (
 @Serializable
 enum class Audience(val value: String) {
     @SerialName("curfew-user-coordinator") CurfewUserCoordinator("curfew-user-coordinator");
+}
+
+/**
+ * Requests that start or extend a work block on the owner's Mac from the CLI, the local MCP
+ * server, or the loopback HTTP endpoint. A request can only start or extend a block;
+ * nothing in this contract ends or shortens one.
+ */
+@Serializable
+data class CurfewWorkBlockContract (
+    val request: WorkBlockStartRequest? = null,
+    val result: WorkBlockStartResult? = null
+)
+
+/**
+ * Starts a block for the named profile that runs until `until`. If a block from the same
+ * trigger is already running for that profile, a later `until` extends it and an earlier
+ * one changes nothing.
+ */
+@Serializable
+data class WorkBlockStartRequest (
+    val profile: String,
+    val schemaVersion: SchemaVersion,
+    val until: String
+)
+
+@Serializable
+enum class SchemaVersion(val value: String) {
+    @SerialName("work-block-start/1") WorkBlockStart1("work-block-start/1");
+}
+
+/**
+ * What the request did. `until` is the block's planned end after the request, which is
+ * never earlier than it was before.
+ */
+@Serializable
+data class WorkBlockStartResult (
+    val profile: String,
+    val status: ResultStatus,
+    val until: String
+)
+
+@Serializable
+enum class ResultStatus(val value: String) {
+    @SerialName("extended") Extended("extended"),
+    @SerialName("started") Started("started"),
+    @SerialName("unchanged") Unchanged("unchanged");
 }
 
 class CurfewProtocolValidationException(val code: String) : IllegalArgumentException(code)

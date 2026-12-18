@@ -844,6 +844,41 @@ export type MCPToolRegistry = {
       }
     },
     {
+      name: "curfew.start_work_block"
+      description: "Starts a work block for a saved profile on this Mac, or extends the running one. It never ends or shortens a block."
+      requiredScopes: []
+      inputSchema: {
+        type: "object"
+        additionalProperties: false
+        properties: {
+          profile: {
+            type: "string"
+            minLength: 1
+            maxLength: 80
+            description: "The name of a work block profile saved on the Mac. Matching ignores case and accents."
+          }
+          until: {
+            type: "string"
+            pattern: "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$"
+          }
+        }
+        required: ["profile", "until"]
+      }
+      outputSchema: {
+        type: "object"
+        additionalProperties: false
+        properties: {
+          status: {type: "string"; enum: ["started", "extended", "unchanged"]}
+          profile: {type: "string"; minLength: 1; maxLength: 80}
+          until: {
+            type: "string"
+            pattern: "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$"
+          }
+        }
+        required: ["status", "profile", "until"]
+      }
+    },
+    {
       name: "curfew.request_status"
       description: "Returns the current state of a local pending request."
       requiredScopes: []
@@ -2769,6 +2804,39 @@ export interface ExpiredResultPublication {
   sequence: number
   stage: "expired"
   resolvedAt: UTCInstant
+}
+
+// From work-block.json
+
+/**
+ * The name of a work block profile saved on the Mac. Matching ignores case and accents.
+ */
+export type WorkBlockProfileName = string
+
+/**
+ * Requests that start or extend a work block on the owner's Mac from the CLI, the local MCP server, or the loopback HTTP endpoint. A request can only start or extend a block; nothing in this contract ends or shortens one.
+ */
+export interface CurfewWorkBlockContract {
+  request?: WorkBlockStartRequest
+  result?: WorkBlockStartResult
+}
+
+/**
+ * Starts a block for the named profile that runs until `until`. If a block from the same trigger is already running for that profile, a later `until` extends it and an earlier one changes nothing.
+ */
+export interface WorkBlockStartRequest {
+  schemaVersion: "work-block-start/1"
+  profile: WorkBlockProfileName
+  until: UTCInstant
+}
+
+/**
+ * What the request did. `until` is the block's planned end after the request, which is never earlier than it was before.
+ */
+export interface WorkBlockStartResult {
+  status: "started" | "extended" | "unchanged"
+  profile: WorkBlockProfileName
+  until: UTCInstant
 }
 
 // From sync.json internal identity claims
