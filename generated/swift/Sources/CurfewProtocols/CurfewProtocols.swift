@@ -20,6 +20,7 @@
 //   let curfewScheduleContract = try CurfewScheduleContract(json)
 //   let deviceSyncContract = try DeviceSyncContract(json)
 //   let internalDeviceIdentityClaims = try InternalDeviceIdentityClaims(json)
+//   let curfewWorkBlockProviderContract = try CurfewWorkBlockProviderContract(json)
 //   let curfewWorkBlockContract = try CurfewWorkBlockContract(json)
 
 import Foundation
@@ -6440,6 +6441,653 @@ public enum Audience: String, Codable {
     case curfewUserCoordinator = "curfew-user-coordinator"
 }
 
+/// How a provider (a calendar, Docket, a script, an agent or a webhook) tells Curfew about
+/// work blocks and what each block is for, and how Curfew judges every change on the device
+/// against that context. Calendar and Docket use the same contract as any plugin, so
+/// Curfew's core depends on no provider. A provider can start a block, extend it, or update
+/// its context. It can end only a block it started without a planned end. Nothing in this
+/// contract shortens a planned block.
+// MARK: - CurfewWorkBlockProviderContract
+public struct CurfewWorkBlockProviderContract: Codable {
+    public let change: WorkBlockEnvironmentChange?
+    public let event: WorkBlockProviderEvent?
+    public let manifest: WorkBlockPluginManifest?
+    public let verdict: WorkBlockVerdict?
+    public let webhook: WorkBlockWebhookDelivery?
+
+    public init(change: WorkBlockEnvironmentChange?, event: WorkBlockProviderEvent?, manifest: WorkBlockPluginManifest?, verdict: WorkBlockVerdict?, webhook: WorkBlockWebhookDelivery?) {
+        self.change = change
+        self.event = event
+        self.manifest = manifest
+        self.verdict = verdict
+        self.webhook = webhook
+    }
+}
+
+// MARK: CurfewWorkBlockProviderContract convenience initializers and mutators
+
+public extension CurfewWorkBlockProviderContract {
+    init(data: Data) throws {
+        self = try newJSONDecoder().decode(CurfewWorkBlockProviderContract.self, from: data)
+    }
+
+    init(_ json: String, using encoding: String.Encoding = .utf8) throws {
+        guard let data = json.data(using: encoding) else {
+            throw NSError(domain: "JSONDecoding", code: 0, userInfo: nil)
+        }
+        try self.init(data: data)
+    }
+
+    init(fromURL url: URL) throws {
+        try self.init(data: try Data(contentsOf: url))
+    }
+
+    func with(
+        change: WorkBlockEnvironmentChange?? = nil,
+        event: WorkBlockProviderEvent?? = nil,
+        manifest: WorkBlockPluginManifest?? = nil,
+        verdict: WorkBlockVerdict?? = nil,
+        webhook: WorkBlockWebhookDelivery?? = nil
+    ) -> CurfewWorkBlockProviderContract {
+        return CurfewWorkBlockProviderContract(
+            change: change ?? self.change,
+            event: event ?? self.event,
+            manifest: manifest ?? self.manifest,
+            verdict: verdict ?? self.verdict,
+            webhook: webhook ?? self.webhook
+        )
+    }
+
+    func jsonData() throws -> Data {
+        return try newJSONEncoder().encode(self)
+    }
+
+    func jsonString(encoding: String.Encoding = .utf8) throws -> String? {
+        return String(data: try self.jsonData(), encoding: encoding)
+    }
+}
+
+/// Something on the device changed during a block and needs a verdict. Only the fields that
+/// apply to `kind` are present. `profileKey` is a random key for a Chrome profile and never
+/// its name.
+// MARK: - WorkBlockEnvironmentChange
+public struct WorkBlockEnvironmentChange: Codable {
+    public let appID: String
+    public let appName: String?
+    public let kind: WorkBlockEnvironmentChangeKind
+    public let observedAt: String
+    public let platform: WorkBlockPlatform
+    public let profileKey: String?
+    public let tabTitle: String?
+    public let url: String?
+    public let windowTitle: String?
+
+    public init(appID: String, appName: String?, kind: WorkBlockEnvironmentChangeKind, observedAt: String, platform: WorkBlockPlatform, profileKey: String?, tabTitle: String?, url: String?, windowTitle: String?) {
+        self.appID = appID
+        self.appName = appName
+        self.kind = kind
+        self.observedAt = observedAt
+        self.platform = platform
+        self.profileKey = profileKey
+        self.tabTitle = tabTitle
+        self.url = url
+        self.windowTitle = windowTitle
+    }
+}
+
+// MARK: WorkBlockEnvironmentChange convenience initializers and mutators
+
+public extension WorkBlockEnvironmentChange {
+    init(data: Data) throws {
+        self = try newJSONDecoder().decode(WorkBlockEnvironmentChange.self, from: data)
+    }
+
+    init(_ json: String, using encoding: String.Encoding = .utf8) throws {
+        guard let data = json.data(using: encoding) else {
+            throw NSError(domain: "JSONDecoding", code: 0, userInfo: nil)
+        }
+        try self.init(data: data)
+    }
+
+    init(fromURL url: URL) throws {
+        try self.init(data: try Data(contentsOf: url))
+    }
+
+    func with(
+        appID: String? = nil,
+        appName: String?? = nil,
+        kind: WorkBlockEnvironmentChangeKind? = nil,
+        observedAt: String? = nil,
+        platform: WorkBlockPlatform? = nil,
+        profileKey: String?? = nil,
+        tabTitle: String?? = nil,
+        url: String?? = nil,
+        windowTitle: String?? = nil
+    ) -> WorkBlockEnvironmentChange {
+        return WorkBlockEnvironmentChange(
+            appID: appID ?? self.appID,
+            appName: appName ?? self.appName,
+            kind: kind ?? self.kind,
+            observedAt: observedAt ?? self.observedAt,
+            platform: platform ?? self.platform,
+            profileKey: profileKey ?? self.profileKey,
+            tabTitle: tabTitle ?? self.tabTitle,
+            url: url ?? self.url,
+            windowTitle: windowTitle ?? self.windowTitle
+        )
+    }
+
+    func jsonData() throws -> Data {
+        return try newJSONEncoder().encode(self)
+    }
+
+    func jsonString(encoding: String.Encoding = .utf8) throws -> String? {
+        return String(data: try self.jsonData(), encoding: encoding)
+    }
+}
+
+public enum WorkBlockEnvironmentChangeKind: String, Codable {
+    case appActivate = "app_activate"
+    case appLaunch = "app_launch"
+    case chromeProfile = "chrome_profile"
+    case tab = "tab"
+    case window = "window"
+}
+
+public enum WorkBlockPlatform: String, Codable {
+    case android = "android"
+    case macos = "macos"
+}
+
+/// One report from a provider. `started` needs `key`, `start` and `context`, and
+/// `plannedEnd` when the block has an end. `extended` needs `key` and `plannedEnd`; an
+/// earlier end changes nothing. `context_updated` needs `key` and `context`. `ended` needs
+/// `key` and only ends a block that has no planned end. `health` needs `healthy`; a provider
+/// that reports itself unhealthy keeps its blocks running.
+// MARK: - WorkBlockProviderEvent
+public struct WorkBlockProviderEvent: Codable {
+    public let context: WorkBlockContext?
+    public let healthy: Bool?
+    public let key: String?
+    public let observedAt: String
+    public let plannedEnd: String?
+    public let provider: String
+    public let schemaVersion: EventSchemaVersion
+    public let start: String?
+    public let type: WorkBlockProviderEventType
+
+    public init(context: WorkBlockContext?, healthy: Bool?, key: String?, observedAt: String, plannedEnd: String?, provider: String, schemaVersion: EventSchemaVersion, start: String?, type: WorkBlockProviderEventType) {
+        self.context = context
+        self.healthy = healthy
+        self.key = key
+        self.observedAt = observedAt
+        self.plannedEnd = plannedEnd
+        self.provider = provider
+        self.schemaVersion = schemaVersion
+        self.start = start
+        self.type = type
+    }
+}
+
+// MARK: WorkBlockProviderEvent convenience initializers and mutators
+
+public extension WorkBlockProviderEvent {
+    init(data: Data) throws {
+        self = try newJSONDecoder().decode(WorkBlockProviderEvent.self, from: data)
+    }
+
+    init(_ json: String, using encoding: String.Encoding = .utf8) throws {
+        guard let data = json.data(using: encoding) else {
+            throw NSError(domain: "JSONDecoding", code: 0, userInfo: nil)
+        }
+        try self.init(data: data)
+    }
+
+    init(fromURL url: URL) throws {
+        try self.init(data: try Data(contentsOf: url))
+    }
+
+    func with(
+        context: WorkBlockContext?? = nil,
+        healthy: Bool?? = nil,
+        key: String?? = nil,
+        observedAt: String? = nil,
+        plannedEnd: String?? = nil,
+        provider: String? = nil,
+        schemaVersion: EventSchemaVersion? = nil,
+        start: String?? = nil,
+        type: WorkBlockProviderEventType? = nil
+    ) -> WorkBlockProviderEvent {
+        return WorkBlockProviderEvent(
+            context: context ?? self.context,
+            healthy: healthy ?? self.healthy,
+            key: key ?? self.key,
+            observedAt: observedAt ?? self.observedAt,
+            plannedEnd: plannedEnd ?? self.plannedEnd,
+            provider: provider ?? self.provider,
+            schemaVersion: schemaVersion ?? self.schemaVersion,
+            start: start ?? self.start,
+            type: type ?? self.type
+        )
+    }
+
+    func jsonData() throws -> Data {
+        return try newJSONEncoder().encode(self)
+    }
+
+    func jsonString(encoding: String.Encoding = .utf8) throws -> String? {
+        return String(data: try self.jsonData(), encoding: encoding)
+    }
+}
+
+/// Everything known about what a block is for. The judge reads all of it. `details` holds a
+/// task description or event notes as plain text.
+// MARK: - WorkBlockContext
+public struct WorkBlockContext: Codable {
+    /// The Chrome profile the work belongs in, by its display name. Other profiles are off-task
+    /// during the block.
+    public let chromeProfile: String?
+    public let details: String?
+    public let requiredApps: [WorkBlockRequiredApp]?
+    public let requiredSites: [WorkBlockRequiredSite]?
+    public let title: String
+
+    public init(chromeProfile: String?, details: String?, requiredApps: [WorkBlockRequiredApp]?, requiredSites: [WorkBlockRequiredSite]?, title: String) {
+        self.chromeProfile = chromeProfile
+        self.details = details
+        self.requiredApps = requiredApps
+        self.requiredSites = requiredSites
+        self.title = title
+    }
+}
+
+// MARK: WorkBlockContext convenience initializers and mutators
+
+public extension WorkBlockContext {
+    init(data: Data) throws {
+        self = try newJSONDecoder().decode(WorkBlockContext.self, from: data)
+    }
+
+    init(_ json: String, using encoding: String.Encoding = .utf8) throws {
+        guard let data = json.data(using: encoding) else {
+            throw NSError(domain: "JSONDecoding", code: 0, userInfo: nil)
+        }
+        try self.init(data: data)
+    }
+
+    init(fromURL url: URL) throws {
+        try self.init(data: try Data(contentsOf: url))
+    }
+
+    func with(
+        chromeProfile: String?? = nil,
+        details: String?? = nil,
+        requiredApps: [WorkBlockRequiredApp]?? = nil,
+        requiredSites: [WorkBlockRequiredSite]?? = nil,
+        title: String? = nil
+    ) -> WorkBlockContext {
+        return WorkBlockContext(
+            chromeProfile: chromeProfile ?? self.chromeProfile,
+            details: details ?? self.details,
+            requiredApps: requiredApps ?? self.requiredApps,
+            requiredSites: requiredSites ?? self.requiredSites,
+            title: title ?? self.title
+        )
+    }
+
+    func jsonData() throws -> Data {
+        return try newJSONEncoder().encode(self)
+    }
+
+    func jsonString(encoding: String.Encoding = .utf8) throws -> String? {
+        return String(data: try self.jsonData(), encoding: encoding)
+    }
+}
+
+/// An app the work needs. `id` is the bundle identifier on macOS or the package name on
+/// Android.
+// MARK: - WorkBlockRequiredApp
+public struct WorkBlockRequiredApp: Codable {
+    public let id: String
+    public let name: String?
+    public let platform: WorkBlockPlatform
+
+    public init(id: String, name: String?, platform: WorkBlockPlatform) {
+        self.id = id
+        self.name = name
+        self.platform = platform
+    }
+}
+
+// MARK: WorkBlockRequiredApp convenience initializers and mutators
+
+public extension WorkBlockRequiredApp {
+    init(data: Data) throws {
+        self = try newJSONDecoder().decode(WorkBlockRequiredApp.self, from: data)
+    }
+
+    init(_ json: String, using encoding: String.Encoding = .utf8) throws {
+        guard let data = json.data(using: encoding) else {
+            throw NSError(domain: "JSONDecoding", code: 0, userInfo: nil)
+        }
+        try self.init(data: data)
+    }
+
+    init(fromURL url: URL) throws {
+        try self.init(data: try Data(contentsOf: url))
+    }
+
+    func with(
+        id: String? = nil,
+        name: String?? = nil,
+        platform: WorkBlockPlatform? = nil
+    ) -> WorkBlockRequiredApp {
+        return WorkBlockRequiredApp(
+            id: id ?? self.id,
+            name: name ?? self.name,
+            platform: platform ?? self.platform
+        )
+    }
+
+    func jsonData() throws -> Data {
+        return try newJSONEncoder().encode(self)
+    }
+
+    func jsonString(encoding: String.Encoding = .utf8) throws -> String? {
+        return String(data: try self.jsonData(), encoding: encoding)
+    }
+}
+
+/// A website the work needs. `host` matches that host and its subdomains. `pathPrefix`, when
+/// present, limits the match to paths that start with it.
+// MARK: - WorkBlockRequiredSite
+public struct WorkBlockRequiredSite: Codable {
+    public let host: String
+    public let pathPrefix: String?
+
+    public init(host: String, pathPrefix: String?) {
+        self.host = host
+        self.pathPrefix = pathPrefix
+    }
+}
+
+// MARK: WorkBlockRequiredSite convenience initializers and mutators
+
+public extension WorkBlockRequiredSite {
+    init(data: Data) throws {
+        self = try newJSONDecoder().decode(WorkBlockRequiredSite.self, from: data)
+    }
+
+    init(_ json: String, using encoding: String.Encoding = .utf8) throws {
+        guard let data = json.data(using: encoding) else {
+            throw NSError(domain: "JSONDecoding", code: 0, userInfo: nil)
+        }
+        try self.init(data: data)
+    }
+
+    init(fromURL url: URL) throws {
+        try self.init(data: try Data(contentsOf: url))
+    }
+
+    func with(
+        host: String? = nil,
+        pathPrefix: String?? = nil
+    ) -> WorkBlockRequiredSite {
+        return WorkBlockRequiredSite(
+            host: host ?? self.host,
+            pathPrefix: pathPrefix ?? self.pathPrefix
+        )
+    }
+
+    func jsonData() throws -> Data {
+        return try newJSONEncoder().encode(self)
+    }
+
+    func jsonString(encoding: String.Encoding = .utf8) throws -> String? {
+        return String(data: try self.jsonData(), encoding: encoding)
+    }
+}
+
+public enum EventSchemaVersion: String, Codable {
+    case workBlockProvider1 = "work-block-provider/1"
+}
+
+public enum WorkBlockProviderEventType: String, Codable {
+    case contextUpdated = "context_updated"
+    case ended = "ended"
+    case extended = "extended"
+    case health = "health"
+    case started = "started"
+}
+
+/// The `plugin.json` that describes a user-defined provider. For `script` and `agent`,
+/// `command` is run with `arguments` from the plugin's own folder and restarted if it exits
+/// while Curfew runs.
+// MARK: - WorkBlockPluginManifest
+public struct WorkBlockPluginManifest: Codable {
+    public let arguments: [String]?
+    public let command: String?
+    public let id: String
+    public let kind: WorkBlockPluginKind
+    public let name: String
+    public let schemaVersion: ManifestSchemaVersion
+
+    public init(arguments: [String]?, command: String?, id: String, kind: WorkBlockPluginKind, name: String, schemaVersion: ManifestSchemaVersion) {
+        self.arguments = arguments
+        self.command = command
+        self.id = id
+        self.kind = kind
+        self.name = name
+        self.schemaVersion = schemaVersion
+    }
+}
+
+// MARK: WorkBlockPluginManifest convenience initializers and mutators
+
+public extension WorkBlockPluginManifest {
+    init(data: Data) throws {
+        self = try newJSONDecoder().decode(WorkBlockPluginManifest.self, from: data)
+    }
+
+    init(_ json: String, using encoding: String.Encoding = .utf8) throws {
+        guard let data = json.data(using: encoding) else {
+            throw NSError(domain: "JSONDecoding", code: 0, userInfo: nil)
+        }
+        try self.init(data: data)
+    }
+
+    init(fromURL url: URL) throws {
+        try self.init(data: try Data(contentsOf: url))
+    }
+
+    func with(
+        arguments: [String]?? = nil,
+        command: String?? = nil,
+        id: String? = nil,
+        kind: WorkBlockPluginKind? = nil,
+        name: String? = nil,
+        schemaVersion: ManifestSchemaVersion? = nil
+    ) -> WorkBlockPluginManifest {
+        return WorkBlockPluginManifest(
+            arguments: arguments ?? self.arguments,
+            command: command ?? self.command,
+            id: id ?? self.id,
+            kind: kind ?? self.kind,
+            name: name ?? self.name,
+            schemaVersion: schemaVersion ?? self.schemaVersion
+        )
+    }
+
+    func jsonData() throws -> Data {
+        return try newJSONEncoder().encode(self)
+    }
+
+    func jsonString(encoding: String.Encoding = .utf8) throws -> String? {
+        return String(data: try self.jsonData(), encoding: encoding)
+    }
+}
+
+/// `script` and `agent` are commands Curfew runs; each line they write to standard output is
+/// one WorkBlockProviderEvent. `callback` posts events to Curfew's local endpoint. `webhook`
+/// posts signed deliveries to the owner's Curfew Sync relay.
+public enum WorkBlockPluginKind: String, Codable {
+    case agent = "agent"
+    case callback = "callback"
+    case script = "script"
+    case webhook = "webhook"
+}
+
+public enum ManifestSchemaVersion: String, Codable {
+    case workBlockPlugin1 = "work-block-plugin/1"
+}
+
+/// The judge's answer for one change. `reason` is one short sentence the owner sees when
+/// something is blocked.
+// MARK: - WorkBlockVerdict
+public struct WorkBlockVerdict: Codable {
+    public let decidedBy: WorkBlockDecidedBy
+    public let decision: WorkBlockDecision
+    public let reason: String?
+    public let scope: WorkBlockVerdictScope
+
+    public init(decidedBy: WorkBlockDecidedBy, decision: WorkBlockDecision, reason: String?, scope: WorkBlockVerdictScope) {
+        self.decidedBy = decidedBy
+        self.decision = decision
+        self.reason = reason
+        self.scope = scope
+    }
+}
+
+// MARK: WorkBlockVerdict convenience initializers and mutators
+
+public extension WorkBlockVerdict {
+    init(data: Data) throws {
+        self = try newJSONDecoder().decode(WorkBlockVerdict.self, from: data)
+    }
+
+    init(_ json: String, using encoding: String.Encoding = .utf8) throws {
+        guard let data = json.data(using: encoding) else {
+            throw NSError(domain: "JSONDecoding", code: 0, userInfo: nil)
+        }
+        try self.init(data: data)
+    }
+
+    init(fromURL url: URL) throws {
+        try self.init(data: try Data(contentsOf: url))
+    }
+
+    func with(
+        decidedBy: WorkBlockDecidedBy? = nil,
+        decision: WorkBlockDecision? = nil,
+        reason: String?? = nil,
+        scope: WorkBlockVerdictScope? = nil
+    ) -> WorkBlockVerdict {
+        return WorkBlockVerdict(
+            decidedBy: decidedBy ?? self.decidedBy,
+            decision: decision ?? self.decision,
+            reason: reason ?? self.reason,
+            scope: scope ?? self.scope
+        )
+    }
+
+    func jsonData() throws -> Data {
+        return try newJSONEncoder().encode(self)
+    }
+
+    func jsonString(encoding: String.Encoding = .utf8) throws -> String? {
+        return String(data: try self.jsonData(), encoding: encoding)
+    }
+}
+
+/// `fail_closed` means no judge could answer in time, so the change was blocked.
+public enum WorkBlockDecidedBy: String, Codable {
+    case cache = "cache"
+    case failClosed = "fail_closed"
+    case model = "model"
+    case owner = "owner"
+    case plugin = "plugin"
+    case safetySet = "safety_set"
+    case workBlockDecidedByRequired = "required"
+}
+
+public enum WorkBlockDecision: String, Codable {
+    case allow = "allow"
+    case block = "block"
+}
+
+/// How far a cached verdict reaches: the same URL or window, the same site, or the whole app.
+public enum WorkBlockVerdictScope: String, Codable {
+    case app = "app"
+    case exact = "exact"
+    case host = "host"
+}
+
+/// A provider event sent from outside the device. The relay checks `signature`, an
+/// HMAC-SHA256 in lowercase hex over the exact UTF-8 bytes of `deliveryId`, a newline,
+/// `sentAt`, a newline and the canonical JSON of `event`, keyed with the secret Curfew
+/// issued to that provider. Deliveries older than five minutes, or with a `deliveryId` seen
+/// before, are refused.
+// MARK: - WorkBlockWebhookDelivery
+public struct WorkBlockWebhookDelivery: Codable {
+    public let deliveryID: String
+    public let event: WorkBlockProviderEvent
+    public let sentAt: String
+    public let signature: String
+
+    public enum CodingKeys: String, CodingKey {
+        case deliveryID = "deliveryId"
+        case event, sentAt, signature
+    }
+
+    public init(deliveryID: String, event: WorkBlockProviderEvent, sentAt: String, signature: String) {
+        self.deliveryID = deliveryID
+        self.event = event
+        self.sentAt = sentAt
+        self.signature = signature
+    }
+}
+
+// MARK: WorkBlockWebhookDelivery convenience initializers and mutators
+
+public extension WorkBlockWebhookDelivery {
+    init(data: Data) throws {
+        self = try newJSONDecoder().decode(WorkBlockWebhookDelivery.self, from: data)
+    }
+
+    init(_ json: String, using encoding: String.Encoding = .utf8) throws {
+        guard let data = json.data(using: encoding) else {
+            throw NSError(domain: "JSONDecoding", code: 0, userInfo: nil)
+        }
+        try self.init(data: data)
+    }
+
+    init(fromURL url: URL) throws {
+        try self.init(data: try Data(contentsOf: url))
+    }
+
+    func with(
+        deliveryID: String? = nil,
+        event: WorkBlockProviderEvent? = nil,
+        sentAt: String? = nil,
+        signature: String? = nil
+    ) -> WorkBlockWebhookDelivery {
+        return WorkBlockWebhookDelivery(
+            deliveryID: deliveryID ?? self.deliveryID,
+            event: event ?? self.event,
+            sentAt: sentAt ?? self.sentAt,
+            signature: signature ?? self.signature
+        )
+    }
+
+    func jsonData() throws -> Data {
+        return try newJSONEncoder().encode(self)
+    }
+
+    func jsonString(encoding: String.Encoding = .utf8) throws -> String? {
+        return String(data: try self.jsonData(), encoding: encoding)
+    }
+}
+
 /// Requests that start or extend a work block on the owner's Mac from the CLI, the local MCP
 /// server, or the loopback HTTP endpoint. A request can only start or extend a block;
 /// nothing in this contract ends or shortens one.
@@ -6497,10 +7145,10 @@ public extension CurfewWorkBlockContract {
 // MARK: - WorkBlockStartRequest
 public struct WorkBlockStartRequest: Codable {
     public let profile: String
-    public let schemaVersion: SchemaVersion
+    public let schemaVersion: RequestSchemaVersion
     public let until: String
 
-    public init(profile: String, schemaVersion: SchemaVersion, until: String) {
+    public init(profile: String, schemaVersion: RequestSchemaVersion, until: String) {
         self.profile = profile
         self.schemaVersion = schemaVersion
         self.until = until
@@ -6527,7 +7175,7 @@ public extension WorkBlockStartRequest {
 
     func with(
         profile: String? = nil,
-        schemaVersion: SchemaVersion? = nil,
+        schemaVersion: RequestSchemaVersion? = nil,
         until: String? = nil
     ) -> WorkBlockStartRequest {
         return WorkBlockStartRequest(
@@ -6546,7 +7194,7 @@ public extension WorkBlockStartRequest {
     }
 }
 
-public enum SchemaVersion: String, Codable {
+public enum RequestSchemaVersion: String, Codable {
     case workBlockStart1 = "work-block-start/1"
 }
 
