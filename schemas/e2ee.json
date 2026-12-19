@@ -27,7 +27,16 @@
     },
     "EncryptedRecordNamespace": {
       "type": "string",
-      "enum": ["policy", "alarms", "callbacks", "campaigns", "device_state", "account_settings"]
+      "enum": [
+        "policy",
+        "alarms",
+        "callbacks",
+        "campaigns",
+        "device_state",
+        "account_settings",
+        "checkpoints",
+        "checkpoint_entries"
+      ]
     },
     "EncryptedRecord": {
       "description": "AES-256-GCM sealed record. Derive the 32-byte namespace key with HKDF-SHA256 using the decoded 32-byte account root key as IKM, UTF-8 `curfew-encrypted-record-v2` as salt, and UTF-8 `namespace=<namespace>;keyEpoch=<base-10 keyEpoch>` as info. AAD is the RFC 8785 JCS UTF-8 encoding of exactly {cipherSuite,keyEpoch,namespace,recordId,updatedAt,version,writerCounter,writerDeviceId}; aadDigest is unpadded base64url SHA-256 of those bytes. ciphertext is ciphertext || the 16-byte GCM tag, unpadded base64url. Signature input is the RFC 8785 JCS UTF-8 encoding of exactly {aadDigest,cipherSuite,ciphertext,keyEpoch,namespace,nonce,recordId,signatureAlgorithm,updatedAt,version,writerCounter,writerDeviceId}. signature is ES256 over those bytes using SHA-256, encoded as the 64-byte IEEE P1363 r || s form with a low-S value, then unpadded base64url. Stale versions or writer-counter rollback conflict; the coordinator never merges ciphertext.",

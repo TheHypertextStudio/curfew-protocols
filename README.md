@@ -4,7 +4,7 @@ Versioned wire-format contract shared by Curfew for macOS, Curfew for Android, t
 
 JSON Schemas in `schemas/` are the single source of truth. Codegen scripts emit TypeScript declarations (`generated/typescript/`), Swift `Codable` structs (`generated/swift/Sources/CurfewProtocols/`), and Kotlin/JVM `kotlinx.serialization` models (`generated/kotlin/`). All outputs are committed; downstream consumers do not run codegen.
 
-Version `0.0.18` adds the work block provider contract: one event shape that calendar, Docket, scripts, agents, local callbacks and signed webhooks use to start, extend, describe or end work blocks, and the change and verdict shapes a device uses to judge every app, window, tab and Chrome profile against the block's context. Version `0.0.17` adds the work block start request that the Mac's CLI, local MCP server and loopback HTTP endpoint share, and registers the `curfew.start_work_block` MCP tool. A request can start or extend a block but never end or shorten one. Version `0.0.16` added the encrypted account schedule plaintext contract. It preserves all seven local-calendar rules, including retained day-off times, mode, optional work-hour limit and the current reserved exception. It excludes device-local enrollment, permissions, time zone and grant usage. Consumers must validate the schema before applying a decrypted schedule and enforce each device's existing schedule-change policy. This contract does not provide budget or complete settings synchronization.
+Version `0.0.19` adds checkpoints: one definition and history format for the Mac's reflections and Android's checkpoints, synced in the `checkpoints` and `checkpoint_entries` encrypted namespaces. Version `0.0.18` added the work block provider contract: one event shape that calendar, Docket, scripts, agents, local callbacks and signed webhooks use to start, extend, describe or end work blocks, and the change and verdict shapes a device uses to judge every app, window, tab and Chrome profile against the block's context. Version `0.0.17` adds the work block start request that the Mac's CLI, local MCP server and loopback HTTP endpoint share, and registers the `curfew.start_work_block` MCP tool. A request can start or extend a block but never end or shorten one. Version `0.0.16` added the encrypted account schedule plaintext contract. It preserves all seven local-calendar rules, including retained day-off times, mode, optional work-hour limit and the current reserved exception. It excludes device-local enrollment, permissions, time zone and grant usage. Consumers must validate the schema before applying a decrypted schedule and enforce each device's existing schedule-change policy. This contract does not provide budget or complete settings synchronization.
 
 ## Remote-control contract
 
@@ -111,7 +111,7 @@ committed. The shared Studio pipeline receives its token from GitHub Actions.
 ## Swift consumer
 
 ```swift
-.package(url: "https://github.com/TheHypertextStudio/curfew-protocols", exact: "0.0.18")
+.package(url: "https://github.com/TheHypertextStudio/curfew-protocols", exact: "0.0.19")
 ```
 
 ```swift
@@ -122,19 +122,19 @@ let command = try RemoteLockCommand(json)
 
 ## Kotlin consumer
 
-The generated JVM artifact uses package `studio.hypertext.curfew.protocols` and Maven coordinates `studio.hypertext.curfew:curfew-protocols:0.0.18`. The Android application ID remains the separate reverse-DNS identifier `studio.hypertext.curfew`.
+The generated JVM artifact uses package `studio.hypertext.curfew.protocols` and Maven coordinates `studio.hypertext.curfew:curfew-protocols:0.0.19`. The Android application ID remains the separate reverse-DNS identifier `studio.hypertext.curfew`.
 
 Release artifacts are published to GitHub Packages at `https://maven.pkg.github.com/TheHypertextStudio/curfew-protocols`. Consumers must configure that repository with a GitHub Packages credential that can read packages.
 
 ```kotlin
-implementation("studio.hypertext.curfew:curfew-protocols:0.0.18")
+implementation("studio.hypertext.curfew:curfew-protocols:0.0.19")
 ```
 
 ```kotlin
 import studio.hypertext.curfew.protocols.WakeCampaign
 ```
 
-Version `0.0.18` must be published before consumers can use these coordinates.
+Version `0.0.19` must be published before consumers can use these coordinates.
 
 ## Development
 

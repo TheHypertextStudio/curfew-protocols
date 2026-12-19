@@ -7,6 +7,7 @@
 //   let curfewAccountContract = try CurfewAccountContract(json)
 //   let curfewAlarmContract = try CurfewAlarmContract(json)
 //   let curfewCallbackContract = try CurfewCallbackContract(json)
+//   let curfewCheckpointContract = try CurfewCheckpointContract(json)
 //   let curfewCommitmentContract = try CurfewCommitmentContract(json)
 //   let remoteCommandDeliveryBatch = try RemoteCommandDeliveryBatch(json)
 //   let deviceSessionContract = try DeviceSessionContract(json)
@@ -1934,6 +1935,499 @@ public extension CallbackPollPolicy {
     }
 }
 
+/// Plaintext for the two encrypted checkpoint namespaces. A checkpoint is a short set of
+/// questions Curfew asks at a time of day, at the start of the day or at bedtime. Every
+/// Curfew client stores the same checkpoints and the same answers: the Mac's morning and
+/// evening reflections are the checkpoints whose trigger is `day_start` and `bedtime`, and
+/// Android's scheduled checkpoints use the time triggers. Each `checkpoints` record holds
+/// one CheckpointDefinitionV1 and each `checkpoint_entries` record holds one
+/// CheckpointEntryV1; the record ID is the checkpoint or entry ID.
+// MARK: - CurfewCheckpointContract
+public struct CurfewCheckpointContract: Codable {
+    public let definition: CheckpointDefinitionV1?
+    public let entry: CheckpointEntryV1?
+
+    public init(definition: CheckpointDefinitionV1?, entry: CheckpointEntryV1?) {
+        self.definition = definition
+        self.entry = entry
+    }
+}
+
+// MARK: CurfewCheckpointContract convenience initializers and mutators
+
+public extension CurfewCheckpointContract {
+    init(data: Data) throws {
+        self = try newJSONDecoder().decode(CurfewCheckpointContract.self, from: data)
+    }
+
+    init(_ json: String, using encoding: String.Encoding = .utf8) throws {
+        guard let data = json.data(using: encoding) else {
+            throw NSError(domain: "JSONDecoding", code: 0, userInfo: nil)
+        }
+        try self.init(data: data)
+    }
+
+    init(fromURL url: URL) throws {
+        try self.init(data: try Data(contentsOf: url))
+    }
+
+    func with(
+        definition: CheckpointDefinitionV1?? = nil,
+        entry: CheckpointEntryV1?? = nil
+    ) -> CurfewCheckpointContract {
+        return CurfewCheckpointContract(
+            definition: definition ?? self.definition,
+            entry: entry ?? self.entry
+        )
+    }
+
+    func jsonData() throws -> Data {
+        return try newJSONEncoder().encode(self)
+    }
+
+    func jsonString(encoding: String.Encoding = .utf8) throws -> String? {
+        return String(data: try self.jsonData(), encoding: encoding)
+    }
+}
+
+/// Plaintext of one `checkpoints` record. `deleted` is a tombstone: clients remove the
+/// checkpoint and keep its entries, which carry their own snapshots. A record ID that a
+/// client already uses for a built-in reflection replaces that reflection's prompts and
+/// on/off state.
+// MARK: - CheckpointDefinitionV1
+public struct CheckpointDefinitionV1: Codable {
+    /// How a phone alerts. Desktop clients ignore it. Omitted means chime.
+    public let cue: Cue?
+    public let deleted: Bool?
+    public let enabled: Bool
+    public let id: String
+    public let name: String
+    public let questions: [CheckpointQuestionV1]
+    public let schemaVersion: Int
+    public let trigger: CheckpointTriggerV1
+    public let weekdays: [Weekday]
+
+    public init(cue: Cue?, deleted: Bool?, enabled: Bool, id: String, name: String, questions: [CheckpointQuestionV1], schemaVersion: Int, trigger: CheckpointTriggerV1, weekdays: [Weekday]) {
+        self.cue = cue
+        self.deleted = deleted
+        self.enabled = enabled
+        self.id = id
+        self.name = name
+        self.questions = questions
+        self.schemaVersion = schemaVersion
+        self.trigger = trigger
+        self.weekdays = weekdays
+    }
+}
+
+// MARK: CheckpointDefinitionV1 convenience initializers and mutators
+
+public extension CheckpointDefinitionV1 {
+    init(data: Data) throws {
+        self = try newJSONDecoder().decode(CheckpointDefinitionV1.self, from: data)
+    }
+
+    init(_ json: String, using encoding: String.Encoding = .utf8) throws {
+        guard let data = json.data(using: encoding) else {
+            throw NSError(domain: "JSONDecoding", code: 0, userInfo: nil)
+        }
+        try self.init(data: data)
+    }
+
+    init(fromURL url: URL) throws {
+        try self.init(data: try Data(contentsOf: url))
+    }
+
+    func with(
+        cue: Cue?? = nil,
+        deleted: Bool?? = nil,
+        enabled: Bool? = nil,
+        id: String? = nil,
+        name: String? = nil,
+        questions: [CheckpointQuestionV1]? = nil,
+        schemaVersion: Int? = nil,
+        trigger: CheckpointTriggerV1? = nil,
+        weekdays: [Weekday]? = nil
+    ) -> CheckpointDefinitionV1 {
+        return CheckpointDefinitionV1(
+            cue: cue ?? self.cue,
+            deleted: deleted ?? self.deleted,
+            enabled: enabled ?? self.enabled,
+            id: id ?? self.id,
+            name: name ?? self.name,
+            questions: questions ?? self.questions,
+            schemaVersion: schemaVersion ?? self.schemaVersion,
+            trigger: trigger ?? self.trigger,
+            weekdays: weekdays ?? self.weekdays
+        )
+    }
+
+    func jsonData() throws -> Data {
+        return try newJSONEncoder().encode(self)
+    }
+
+    func jsonString(encoding: String.Encoding = .utf8) throws -> String? {
+        return String(data: try self.jsonData(), encoding: encoding)
+    }
+}
+
+/// How a phone alerts. Desktop clients ignore it. Omitted means chime.
+public enum Cue: String, Codable {
+    case chime = "chime"
+    case silent = "silent"
+    case vibrate = "vibrate"
+}
+
+/// One question. A rating runs from 1 to scaleMax.
+// MARK: - CheckpointQuestionV1
+public struct CheckpointQuestionV1: Codable {
+    public let highLabel: String?
+    public let id: String
+    public let kind: CheckpointQuestionV1Kind
+    public let lowLabel: String?
+    public let prompt: String
+    public let scaleMax: Int?
+    public let options: [String]?
+
+    public init(highLabel: String?, id: String, kind: CheckpointQuestionV1Kind, lowLabel: String?, prompt: String, scaleMax: Int?, options: [String]?) {
+        self.highLabel = highLabel
+        self.id = id
+        self.kind = kind
+        self.lowLabel = lowLabel
+        self.prompt = prompt
+        self.scaleMax = scaleMax
+        self.options = options
+    }
+}
+
+// MARK: CheckpointQuestionV1 convenience initializers and mutators
+
+public extension CheckpointQuestionV1 {
+    init(data: Data) throws {
+        self = try newJSONDecoder().decode(CheckpointQuestionV1.self, from: data)
+    }
+
+    init(_ json: String, using encoding: String.Encoding = .utf8) throws {
+        guard let data = json.data(using: encoding) else {
+            throw NSError(domain: "JSONDecoding", code: 0, userInfo: nil)
+        }
+        try self.init(data: data)
+    }
+
+    init(fromURL url: URL) throws {
+        try self.init(data: try Data(contentsOf: url))
+    }
+
+    func with(
+        highLabel: String?? = nil,
+        id: String? = nil,
+        kind: CheckpointQuestionV1Kind? = nil,
+        lowLabel: String?? = nil,
+        prompt: String? = nil,
+        scaleMax: Int?? = nil,
+        options: [String]?? = nil
+    ) -> CheckpointQuestionV1 {
+        return CheckpointQuestionV1(
+            highLabel: highLabel ?? self.highLabel,
+            id: id ?? self.id,
+            kind: kind ?? self.kind,
+            lowLabel: lowLabel ?? self.lowLabel,
+            prompt: prompt ?? self.prompt,
+            scaleMax: scaleMax ?? self.scaleMax,
+            options: options ?? self.options
+        )
+    }
+
+    func jsonData() throws -> Data {
+        return try newJSONEncoder().encode(self)
+    }
+
+    func jsonString(encoding: String.Encoding = .utf8) throws -> String? {
+        return String(data: try self.jsonData(), encoding: encoding)
+    }
+}
+
+public enum CheckpointQuestionV1Kind: String, Codable {
+    case choice = "choice"
+    case rating = "rating"
+    case text = "text"
+    case yesNo = "yes_no"
+}
+
+/// When a checkpoint is asked on its weekdays. `at` asks at one local time. `window` asks
+/// once at a time each device picks inside the window. `every` asks repeatedly from `from`
+/// to `until`, every `everyMinutes`. `day_start` asks when the person starts the day:
+/// Sunrise on the Mac, stopping the alarm on Android. `bedtime` asks when bedtime begins. A
+/// client that cannot observe a trigger skips it rather than guessing a time.
+// MARK: - CheckpointTriggerV1
+public struct CheckpointTriggerV1: Codable {
+    public let kind: CheckpointTriggerV1Kind
+    public let time, end, start: String?
+    public let everyMinutes: Int?
+    public let from, until: String?
+
+    public init(kind: CheckpointTriggerV1Kind, time: String?, end: String?, start: String?, everyMinutes: Int?, from: String?, until: String?) {
+        self.kind = kind
+        self.time = time
+        self.end = end
+        self.start = start
+        self.everyMinutes = everyMinutes
+        self.from = from
+        self.until = until
+    }
+}
+
+// MARK: CheckpointTriggerV1 convenience initializers and mutators
+
+public extension CheckpointTriggerV1 {
+    init(data: Data) throws {
+        self = try newJSONDecoder().decode(CheckpointTriggerV1.self, from: data)
+    }
+
+    init(_ json: String, using encoding: String.Encoding = .utf8) throws {
+        guard let data = json.data(using: encoding) else {
+            throw NSError(domain: "JSONDecoding", code: 0, userInfo: nil)
+        }
+        try self.init(data: data)
+    }
+
+    init(fromURL url: URL) throws {
+        try self.init(data: try Data(contentsOf: url))
+    }
+
+    func with(
+        kind: CheckpointTriggerV1Kind? = nil,
+        time: String?? = nil,
+        end: String?? = nil,
+        start: String?? = nil,
+        everyMinutes: Int?? = nil,
+        from: String?? = nil,
+        until: String?? = nil
+    ) -> CheckpointTriggerV1 {
+        return CheckpointTriggerV1(
+            kind: kind ?? self.kind,
+            time: time ?? self.time,
+            end: end ?? self.end,
+            start: start ?? self.start,
+            everyMinutes: everyMinutes ?? self.everyMinutes,
+            from: from ?? self.from,
+            until: until ?? self.until
+        )
+    }
+
+    func jsonData() throws -> Data {
+        return try newJSONEncoder().encode(self)
+    }
+
+    func jsonString(encoding: String.Encoding = .utf8) throws -> String? {
+        return String(data: try self.jsonData(), encoding: encoding)
+    }
+}
+
+public enum CheckpointTriggerV1Kind: String, Codable {
+    case at = "at"
+    case bedtime = "bedtime"
+    case dayStart = "day_start"
+    case every = "every"
+    case window = "window"
+}
+
+/// Plaintext of one `checkpoint_entries` record: one time a checkpoint was asked and what
+/// happened. Entries are written once when resolved; a prompt that is still open is not
+/// synced. `askedOn` is the local calendar date where it was asked, so a day's history
+/// groups the same way on every device.
+// MARK: - CheckpointEntryV1
+public struct CheckpointEntryV1: Codable {
+    public let answers: [CheckpointAnswerV1]
+    public let askedAt: String
+    public let askedOn: String
+    public let checkpointID: String
+    public let checkpointName: String
+    public let id: String
+    public let resolvedAt: String?
+    public let schemaVersion: Int
+    public let status: EntryStatus
+
+    public enum CodingKeys: String, CodingKey {
+        case answers, askedAt, askedOn
+        case checkpointID = "checkpointId"
+        case checkpointName, id, resolvedAt, schemaVersion, status
+    }
+
+    public init(answers: [CheckpointAnswerV1], askedAt: String, askedOn: String, checkpointID: String, checkpointName: String, id: String, resolvedAt: String?, schemaVersion: Int, status: EntryStatus) {
+        self.answers = answers
+        self.askedAt = askedAt
+        self.askedOn = askedOn
+        self.checkpointID = checkpointID
+        self.checkpointName = checkpointName
+        self.id = id
+        self.resolvedAt = resolvedAt
+        self.schemaVersion = schemaVersion
+        self.status = status
+    }
+}
+
+// MARK: CheckpointEntryV1 convenience initializers and mutators
+
+public extension CheckpointEntryV1 {
+    init(data: Data) throws {
+        self = try newJSONDecoder().decode(CheckpointEntryV1.self, from: data)
+    }
+
+    init(_ json: String, using encoding: String.Encoding = .utf8) throws {
+        guard let data = json.data(using: encoding) else {
+            throw NSError(domain: "JSONDecoding", code: 0, userInfo: nil)
+        }
+        try self.init(data: data)
+    }
+
+    init(fromURL url: URL) throws {
+        try self.init(data: try Data(contentsOf: url))
+    }
+
+    func with(
+        answers: [CheckpointAnswerV1]? = nil,
+        askedAt: String? = nil,
+        askedOn: String? = nil,
+        checkpointID: String? = nil,
+        checkpointName: String? = nil,
+        id: String? = nil,
+        resolvedAt: String?? = nil,
+        schemaVersion: Int? = nil,
+        status: EntryStatus? = nil
+    ) -> CheckpointEntryV1 {
+        return CheckpointEntryV1(
+            answers: answers ?? self.answers,
+            askedAt: askedAt ?? self.askedAt,
+            askedOn: askedOn ?? self.askedOn,
+            checkpointID: checkpointID ?? self.checkpointID,
+            checkpointName: checkpointName ?? self.checkpointName,
+            id: id ?? self.id,
+            resolvedAt: resolvedAt ?? self.resolvedAt,
+            schemaVersion: schemaVersion ?? self.schemaVersion,
+            status: status ?? self.status
+        )
+    }
+
+    func jsonData() throws -> Data {
+        return try newJSONEncoder().encode(self)
+    }
+
+    func jsonString(encoding: String.Encoding = .utf8) throws -> String? {
+        return String(data: try self.jsonData(), encoding: encoding)
+    }
+}
+
+/// One answer with the question as it read when answered, so history survives edits and
+/// deletion. `choice` stores the chosen label. An empty text answer is omitted rather than
+/// stored.
+// MARK: - CheckpointAnswerV1
+public struct CheckpointAnswerV1: Codable {
+    public let kind: CheckpointQuestionV1Kind
+    public let prompt: String
+    public let questionID: String
+    public let scaleMax: Int?
+    public let value: Value
+
+    public enum CodingKeys: String, CodingKey {
+        case kind, prompt
+        case questionID = "questionId"
+        case scaleMax, value
+    }
+
+    public init(kind: CheckpointQuestionV1Kind, prompt: String, questionID: String, scaleMax: Int?, value: Value) {
+        self.kind = kind
+        self.prompt = prompt
+        self.questionID = questionID
+        self.scaleMax = scaleMax
+        self.value = value
+    }
+}
+
+// MARK: CheckpointAnswerV1 convenience initializers and mutators
+
+public extension CheckpointAnswerV1 {
+    init(data: Data) throws {
+        self = try newJSONDecoder().decode(CheckpointAnswerV1.self, from: data)
+    }
+
+    init(_ json: String, using encoding: String.Encoding = .utf8) throws {
+        guard let data = json.data(using: encoding) else {
+            throw NSError(domain: "JSONDecoding", code: 0, userInfo: nil)
+        }
+        try self.init(data: data)
+    }
+
+    init(fromURL url: URL) throws {
+        try self.init(data: try Data(contentsOf: url))
+    }
+
+    func with(
+        kind: CheckpointQuestionV1Kind? = nil,
+        prompt: String? = nil,
+        questionID: String? = nil,
+        scaleMax: Int?? = nil,
+        value: Value? = nil
+    ) -> CheckpointAnswerV1 {
+        return CheckpointAnswerV1(
+            kind: kind ?? self.kind,
+            prompt: prompt ?? self.prompt,
+            questionID: questionID ?? self.questionID,
+            scaleMax: scaleMax ?? self.scaleMax,
+            value: value ?? self.value
+        )
+    }
+
+    func jsonData() throws -> Data {
+        return try newJSONEncoder().encode(self)
+    }
+
+    func jsonString(encoding: String.Encoding = .utf8) throws -> String? {
+        return String(data: try self.jsonData(), encoding: encoding)
+    }
+}
+
+public enum Value: Codable {
+    case bool(Bool)
+    case integer(Int)
+    case string(String)
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        if let x = try? container.decode(Bool.self) {
+            self = .bool(x)
+            return
+        }
+        if let x = try? container.decode(Int.self) {
+            self = .integer(x)
+            return
+        }
+        if let x = try? container.decode(String.self) {
+            self = .string(x)
+            return
+        }
+        throw DecodingError.typeMismatch(Value.self, DecodingError.Context(codingPath: decoder.codingPath, debugDescription: "Wrong type for Value"))
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        switch self {
+        case .bool(let x):
+            try container.encode(x)
+        case .integer(let x):
+            try container.encode(x)
+        case .string(let x):
+            try container.encode(x)
+        }
+    }
+}
+
+public enum EntryStatus: String, Codable {
+    case answered = "answered"
+    case missed = "missed"
+    case skipped = "skipped"
+}
+
 /// Platform-neutral identifiers for a bounded commitment occurrence and a condition
 /// observation. These shapes do not authenticate a result or authorize a release. Consumers
 /// must verify the source, match the occurrence, condition and policy version, and validate
@@ -3730,6 +4224,8 @@ public enum EncryptedRecordNamespace: String, Codable {
     case alarms = "alarms"
     case callbacks = "callbacks"
     case campaigns = "campaigns"
+    case checkpointEntries = "checkpoint_entries"
+    case checkpoints = "checkpoints"
     case deviceState = "device_state"
     case policy = "policy"
 }

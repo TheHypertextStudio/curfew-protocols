@@ -7,6 +7,7 @@
 // val curfewAccountContract           = json.parse(CurfewAccountContract.serializer(), jsonString)
 // val curfewAlarmContract             = json.parse(CurfewAlarmContract.serializer(), jsonString)
 // val curfewCallbackContract          = json.parse(CurfewCallbackContract.serializer(), jsonString)
+// val curfewCheckpointContract        = json.parse(CurfewCheckpointContract.serializer(), jsonString)
 // val curfewCommitmentContract        = json.parse(CurfewCommitmentContract.serializer(), jsonString)
 // val remoteCommandDeliveryBatch      = json.parse(RemoteCommandDeliveryBatch.serializer(), jsonString)
 // val deviceSessionContract           = json.parse(DeviceSessionContract.serializer(), jsonString)
@@ -556,6 +557,150 @@ data class CallbackPollPolicy (
 )
 
 /**
+ * Plaintext for the two encrypted checkpoint namespaces. A checkpoint is a short set of
+ * questions Curfew asks at a time of day, at the start of the day or at bedtime. Every
+ * Curfew client stores the same checkpoints and the same answers: the Mac's morning and
+ * evening reflections are the checkpoints whose trigger is `day_start` and `bedtime`, and
+ * Android's scheduled checkpoints use the time triggers. Each `checkpoints` record holds
+ * one CheckpointDefinitionV1 and each `checkpoint_entries` record holds one
+ * CheckpointEntryV1; the record ID is the checkpoint or entry ID.
+ */
+@Serializable
+data class CurfewCheckpointContract (
+    val definition: CheckpointDefinitionV1? = null,
+    val entry: CheckpointEntryV1? = null
+)
+
+/**
+ * Plaintext of one `checkpoints` record. `deleted` is a tombstone: clients remove the
+ * checkpoint and keep its entries, which carry their own snapshots. A record ID that a
+ * client already uses for a built-in reflection replaces that reflection's prompts and
+ * on/off state.
+ */
+@Serializable
+data class CheckpointDefinitionV1 (
+    /**
+     * How a phone alerts. Desktop clients ignore it. Omitted means chime.
+     */
+    val cue: Cue? = null,
+
+    val deleted: Boolean? = null,
+    val enabled: Boolean,
+    val id: String,
+    val name: String,
+    val questions: List<CheckpointQuestionV1>,
+    val schemaVersion: Long,
+    val trigger: CheckpointTriggerV1,
+    val weekdays: List<Weekday>
+)
+
+/**
+ * How a phone alerts. Desktop clients ignore it. Omitted means chime.
+ */
+@Serializable
+enum class Cue(val value: String) {
+    @SerialName("chime") Chime("chime"),
+    @SerialName("silent") Silent("silent"),
+    @SerialName("vibrate") Vibrate("vibrate");
+}
+
+/**
+ * One question. A rating runs from 1 to scaleMax.
+ */
+@Serializable
+data class CheckpointQuestionV1 (
+    val highLabel: String? = null,
+    val id: String,
+    val kind: CheckpointQuestionV1Kind,
+    val lowLabel: String? = null,
+    val prompt: String,
+    val scaleMax: Long? = null,
+    val options: List<String>? = null
+)
+
+@Serializable
+enum class CheckpointQuestionV1Kind(val value: String) {
+    @SerialName("choice") Choice("choice"),
+    @SerialName("rating") Rating("rating"),
+    @SerialName("text") Text("text"),
+    @SerialName("yes_no") YesNo("yes_no");
+}
+
+/**
+ * When a checkpoint is asked on its weekdays. `at` asks at one local time. `window` asks
+ * once at a time each device picks inside the window. `every` asks repeatedly from `from`
+ * to `until`, every `everyMinutes`. `day_start` asks when the person starts the day:
+ * Sunrise on the Mac, stopping the alarm on Android. `bedtime` asks when bedtime begins. A
+ * client that cannot observe a trigger skips it rather than guessing a time.
+ */
+@Serializable
+data class CheckpointTriggerV1 (
+    val kind: CheckpointTriggerV1Kind,
+    val time: String? = null,
+    val end: String? = null,
+    val start: String? = null,
+    val everyMinutes: Long? = null,
+    val from: String? = null,
+    val until: String? = null
+)
+
+@Serializable
+enum class CheckpointTriggerV1Kind(val value: String) {
+    @SerialName("at") At("at"),
+    @SerialName("bedtime") Bedtime("bedtime"),
+    @SerialName("day_start") DayStart("day_start"),
+    @SerialName("every") Every("every"),
+    @SerialName("window") Window("window");
+}
+
+/**
+ * Plaintext of one `checkpoint_entries` record: one time a checkpoint was asked and what
+ * happened. Entries are written once when resolved; a prompt that is still open is not
+ * synced. `askedOn` is the local calendar date where it was asked, so a day's history
+ * groups the same way on every device.
+ */
+@Serializable
+data class CheckpointEntryV1 (
+    val answers: List<CheckpointAnswerV1>,
+    val askedAt: String,
+    val askedOn: String,
+    val checkpointId: String,
+    val checkpointName: String,
+    val id: String,
+    val resolvedAt: String? = null,
+    val schemaVersion: Long,
+    val status: EntryStatus
+)
+
+/**
+ * One answer with the question as it read when answered, so history survives edits and
+ * deletion. `choice` stores the chosen label. An empty text answer is omitted rather than
+ * stored.
+ */
+@Serializable
+data class CheckpointAnswerV1 (
+    val kind: CheckpointQuestionV1Kind,
+    val prompt: String,
+    val questionId: String,
+    val scaleMax: Long? = null,
+    val value: Value
+)
+
+@Serializable
+sealed class Value {
+    class BoolValue(val value: Boolean)  : Value()
+    class IntegerValue(val value: Long)  : Value()
+    class StringValue(val value: String) : Value()
+}
+
+@Serializable
+enum class EntryStatus(val value: String) {
+    @SerialName("answered") Answered("answered"),
+    @SerialName("missed") Missed("missed"),
+    @SerialName("skipped") Skipped("skipped");
+}
+
+/**
  * Platform-neutral identifiers for a bounded commitment occurrence and a condition
  * observation. These shapes do not authenticate a result or authorize a release. Consumers
  * must verify the source, match the occurrence, condition and policy version, and validate
@@ -1010,6 +1155,8 @@ enum class EncryptedRecordNamespace(val value: String) {
     @SerialName("alarms") Alarms("alarms"),
     @SerialName("callbacks") Callbacks("callbacks"),
     @SerialName("campaigns") Campaigns("campaigns"),
+    @SerialName("checkpoint_entries") CheckpointEntries("checkpoint_entries"),
+    @SerialName("checkpoints") Checkpoints("checkpoints"),
     @SerialName("device_state") DeviceState("device_state"),
     @SerialName("policy") Policy("policy");
 }

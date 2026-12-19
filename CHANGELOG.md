@@ -10,6 +10,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
 
 - Build the generated Kotlin/JVM artifact with Kotlin 2.4.21 and Gradle 9.9.2, the Studio standard toolchain.
 
+## [0.0.19] — 2026-12-19
+
+### Added
+
+- Define checkpoints in `checkpoint.json`, one contract for every Curfew client. A `CheckpointDefinitionV1` is a short set of questions (rating, yes/no, choice or text) asked on chosen weekdays at a time, inside a window, at an interval, when the day starts or at bedtime. The Mac's morning and evening reflections are checkpoints with the `day_start` and `bedtime` triggers; Android's scheduled checkpoints use the time triggers.
+- Define `CheckpointEntryV1`: one time a checkpoint was asked, its outcome, and each answer stored with its question as asked.
+- Add the `checkpoints` and `checkpoint_entries` encrypted record namespaces so checkpoints and their history sync end to end encrypted.
+
+### Migration
+
+- Publish this version, then update Curfew Sync so it accepts the new namespaces, before either app writes checkpoint records. Older coordinators reject records in these namespaces; older apps ignore them.
+
 ## [0.0.18] — 2026-12-19
 
 ### Added
