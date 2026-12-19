@@ -10,6 +10,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
 
 - Build the generated Kotlin/JVM artifact with Kotlin 2.4.21 and Gradle 9.9.2, the Studio standard toolchain.
 
+## [0.0.18] — 2026-12-19
+
+### Added
+
+- Define `work-block-provider.json`, the contract every work block provider shares. Calendar, Docket, scripts, agents, local callbacks and webhooks all send the same `WorkBlockProviderEvent`: `started`, `extended`, `context_updated`, `ended` and `health`. A provider can end only a block it started without a planned end, and nothing shortens a planned block.
+- Add `WorkBlockContext`: the block's title, details (a task description or event notes), required apps per platform, required sites by host and optional path prefix, and the Chrome profile the work belongs in.
+- Add `WorkBlockPluginManifest` (`plugin.json`) for script, agent, callback and webhook plugins, and `WorkBlockWebhookDelivery`, an HMAC-SHA256 signed envelope with replay and freshness rules.
+- Add `WorkBlockEnvironmentChange` and `WorkBlockVerdict`, the shapes a device uses to judge each app launch, window, tab and Chrome profile change during a block against its context.
+
+### Migration
+
+- Additive. Older consumers ignore the new schema. The Mac and Android apps adopt it by pinning this version; the 0.0.17 start request keeps working.
+
 ## [0.0.17] — 2026-12-18
 
 ### Added

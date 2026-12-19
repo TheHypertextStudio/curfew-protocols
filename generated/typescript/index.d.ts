@@ -2806,6 +2806,154 @@ export interface ExpiredResultPublication {
   resolvedAt: UTCInstant
 }
 
+// From work-block-provider.json
+
+/**
+ * One report from a provider. `started` needs `key`, `start` and `context`, and `plannedEnd` when the block has an end. `extended` needs `key` and `plannedEnd`; an earlier end changes nothing. `context_updated` needs `key` and `context`. `ended` needs `key` and only ends a block that has no planned end. `health` needs `healthy`; a provider that reports itself unhealthy keeps its blocks running.
+ */
+export type WorkBlockProviderEvent = {
+  [k: string]: unknown | undefined
+} & {
+  schemaVersion: "work-block-provider/1"
+  type: WorkBlockProviderEventType
+  provider: WorkBlockProviderID
+  observedAt: UTCInstant
+  key?: WorkBlockKey
+  start?: UTCInstant
+  plannedEnd?: UTCInstant
+  context?: WorkBlockContext
+  healthy?: boolean
+}
+export type WorkBlockProviderEventType = "started" | "extended" | "context_updated" | "ended" | "health"
+
+/**
+ * A stable, lowercase identifier for one provider, such as `calendar`, `docket` or `com.example.timer`.
+ */
+export type WorkBlockProviderID = string
+
+/**
+ * Identifies one block within its provider, such as a calendar event occurrence or a task ID. Repeating a key reaches the same block.
+ */
+export type WorkBlockKey = string
+export type WorkBlockPlatform = "macos" | "android"
+
+/**
+ * The `plugin.json` that describes a user-defined provider. For `script` and `agent`, `command` is run with `arguments` from the plugin's own folder and restarted if it exits while Curfew runs.
+ */
+export type WorkBlockPluginManifest = {
+  [k: string]: unknown | undefined
+} & {
+  schemaVersion: "work-block-plugin/1"
+  id: WorkBlockProviderID
+  name: string
+  kind: WorkBlockPluginKind
+  command?: string
+  /**
+   * @maxItems 32
+   */
+  arguments?: string[]
+}
+
+/**
+ * `script` and `agent` are commands Curfew runs; each line they write to standard output is one WorkBlockProviderEvent. `callback` posts events to Curfew's local endpoint. `webhook` posts signed deliveries to the owner's Curfew Sync relay.
+ */
+export type WorkBlockPluginKind = "script" | "agent" | "callback" | "webhook"
+export type WorkBlockEnvironmentChangeKind = "app_launch" | "app_activate" | "window" | "tab" | "chrome_profile"
+export type WorkBlockDecision = "allow" | "block"
+
+/**
+ * `fail_closed` means no judge could answer in time, so the change was blocked.
+ */
+export type WorkBlockDecidedBy = "safety_set" | "required" | "owner" | "cache" | "model" | "plugin" | "fail_closed"
+
+/**
+ * How far a cached verdict reaches: the same URL or window, the same site, or the whole app.
+ */
+export type WorkBlockVerdictScope = "exact" | "host" | "app"
+
+/**
+ * How a provider (a calendar, Docket, a script, an agent or a webhook) tells Curfew about work blocks and what each block is for, and how Curfew judges every change on the device against that context. Calendar and Docket use the same contract as any plugin, so Curfew's core depends on no provider. A provider can start a block, extend it, or update its context. It can end only a block it started without a planned end. Nothing in this contract shortens a planned block.
+ */
+export interface CurfewWorkBlockProviderContract {
+  event?: WorkBlockProviderEvent
+  manifest?: WorkBlockPluginManifest
+  webhook?: WorkBlockWebhookDelivery
+  change?: WorkBlockEnvironmentChange
+  verdict?: WorkBlockVerdict
+}
+
+/**
+ * Everything known about what a block is for. The judge reads all of it. `details` holds a task description or event notes as plain text.
+ */
+export interface WorkBlockContext {
+  title: string
+  details?: string
+  /**
+   * @maxItems 64
+   */
+  requiredApps?: WorkBlockRequiredApp[]
+  /**
+   * @maxItems 128
+   */
+  requiredSites?: WorkBlockRequiredSite[]
+  /**
+   * The Chrome profile the work belongs in, by its display name. Other profiles are off-task during the block.
+   */
+  chromeProfile?: string
+}
+
+/**
+ * An app the work needs. `id` is the bundle identifier on macOS or the package name on Android.
+ */
+export interface WorkBlockRequiredApp {
+  platform: WorkBlockPlatform
+  id: string
+  name?: string
+}
+
+/**
+ * A website the work needs. `host` matches that host and its subdomains. `pathPrefix`, when present, limits the match to paths that start with it.
+ */
+export interface WorkBlockRequiredSite {
+  host: string
+  pathPrefix?: string
+}
+
+/**
+ * A provider event sent from outside the device. The relay checks `signature`, an HMAC-SHA256 in lowercase hex over the exact UTF-8 bytes of `deliveryId`, a newline, `sentAt`, a newline and the canonical JSON of `event`, keyed with the secret Curfew issued to that provider. Deliveries older than five minutes, or with a `deliveryId` seen before, are refused.
+ */
+export interface WorkBlockWebhookDelivery {
+  deliveryId: string
+  sentAt: UTCInstant
+  event: WorkBlockProviderEvent
+  signature: string
+}
+
+/**
+ * Something on the device changed during a block and needs a verdict. Only the fields that apply to `kind` are present. `profileKey` is a random key for a Chrome profile and never its name.
+ */
+export interface WorkBlockEnvironmentChange {
+  kind: WorkBlockEnvironmentChangeKind
+  platform: WorkBlockPlatform
+  appID: string
+  appName?: string
+  windowTitle?: string
+  url?: string
+  tabTitle?: string
+  profileKey?: string
+  observedAt: UTCInstant
+}
+
+/**
+ * The judge's answer for one change. `reason` is one short sentence the owner sees when something is blocked.
+ */
+export interface WorkBlockVerdict {
+  decision: WorkBlockDecision
+  decidedBy: WorkBlockDecidedBy
+  scope: WorkBlockVerdictScope
+  reason?: string
+}
+
 // From work-block.json
 
 /**

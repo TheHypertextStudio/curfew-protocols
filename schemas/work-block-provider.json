@@ -1,0 +1,486 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://curfew-protocols.hypertext.studio/schemas/work-block-provider.json",
+  "title": "CurfewWorkBlockProviderContract",
+  "description": "How a provider (a calendar, Docket, a script, an agent or a webhook) tells Curfew about work blocks and what each block is for, and how Curfew judges every change on the device against that context. Calendar and Docket use the same contract as any plugin, so Curfew's core depends on no provider. A provider can start a block, extend it, or update its context. It can end only a block it started without a planned end. Nothing in this contract shortens a planned block.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "event": {
+      "$ref": "#/definitions/WorkBlockProviderEvent"
+    },
+    "manifest": {
+      "$ref": "#/definitions/WorkBlockPluginManifest"
+    },
+    "webhook": {
+      "$ref": "#/definitions/WorkBlockWebhookDelivery"
+    },
+    "change": {
+      "$ref": "#/definitions/WorkBlockEnvironmentChange"
+    },
+    "verdict": {
+      "$ref": "#/definitions/WorkBlockVerdict"
+    }
+  },
+  "definitions": {
+    "UTCInstant": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$"
+    },
+    "WorkBlockProviderID": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{0,62}$",
+      "description": "A stable, lowercase identifier for one provider, such as `calendar`, `docket` or `com.example.timer`."
+    },
+    "WorkBlockKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Identifies one block within its provider, such as a calendar event occurrence or a task ID. Repeating a key reaches the same block."
+    },
+    "WorkBlockPlatform": {
+      "type": "string",
+      "enum": [
+        "macos",
+        "android"
+      ]
+    },
+    "WorkBlockRequiredApp": {
+      "description": "An app the work needs. `id` is the bundle identifier on macOS or the package name on Android.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platform",
+        "id"
+      ],
+      "properties": {
+        "platform": {
+          "$ref": "#/definitions/WorkBlockPlatform"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        }
+      }
+    },
+    "WorkBlockRequiredSite": {
+      "description": "A website the work needs. `host` matches that host and its subdomains. `pathPrefix`, when present, limits the match to paths that start with it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host"
+      ],
+      "properties": {
+        "host": {
+          "type": "string",
+          "pattern": "^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$"
+        },
+        "pathPrefix": {
+          "type": "string",
+          "pattern": "^/",
+          "maxLength": 512
+        }
+      }
+    },
+    "WorkBlockContext": {
+      "description": "Everything known about what a block is for. The judge reads all of it. `details` holds a task description or event notes as plain text.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "requiredApps": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/definitions/WorkBlockRequiredApp"
+          }
+        },
+        "requiredSites": {
+          "type": "array",
+          "maxItems": 128,
+          "items": {
+            "$ref": "#/definitions/WorkBlockRequiredSite"
+          }
+        },
+        "chromeProfile": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "The Chrome profile the work belongs in, by its display name. Other profiles are off-task during the block."
+        }
+      }
+    },
+    "WorkBlockProviderEventType": {
+      "type": "string",
+      "enum": [
+        "started",
+        "extended",
+        "context_updated",
+        "ended",
+        "health"
+      ]
+    },
+    "WorkBlockProviderEvent": {
+      "description": "One report from a provider. `started` needs `key`, `start` and `context`, and `plannedEnd` when the block has an end. `extended` needs `key` and `plannedEnd`; an earlier end changes nothing. `context_updated` needs `key` and `context`. `ended` needs `key` and only ends a block that has no planned end. `health` needs `healthy`; a provider that reports itself unhealthy keeps its blocks running.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "type",
+        "provider",
+        "observedAt"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "work-block-provider/1"
+        },
+        "type": {
+          "$ref": "#/definitions/WorkBlockProviderEventType"
+        },
+        "provider": {
+          "$ref": "#/definitions/WorkBlockProviderID"
+        },
+        "observedAt": {
+          "$ref": "#/definitions/UTCInstant"
+        },
+        "key": {
+          "$ref": "#/definitions/WorkBlockKey"
+        },
+        "start": {
+          "$ref": "#/definitions/UTCInstant"
+        },
+        "plannedEnd": {
+          "$ref": "#/definitions/UTCInstant"
+        },
+        "context": {
+          "$ref": "#/definitions/WorkBlockContext"
+        },
+        "healthy": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "started"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "key",
+              "start",
+              "context"
+            ],
+            "properties": {
+              "key": true,
+              "start": true,
+              "context": true
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "extended"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "key",
+              "plannedEnd"
+            ],
+            "properties": {
+              "key": true,
+              "plannedEnd": true
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "context_updated"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "key",
+              "context"
+            ],
+            "properties": {
+              "key": true,
+              "context": true
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "ended"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": true
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "health"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "healthy"
+            ],
+            "properties": {
+              "healthy": true
+            }
+          }
+        }
+      ]
+    },
+    "WorkBlockPluginKind": {
+      "type": "string",
+      "enum": [
+        "script",
+        "agent",
+        "callback",
+        "webhook"
+      ],
+      "description": "`script` and `agent` are commands Curfew runs; each line they write to standard output is one WorkBlockProviderEvent. `callback` posts events to Curfew's local endpoint. `webhook` posts signed deliveries to the owner's Curfew Sync relay."
+    },
+    "WorkBlockPluginManifest": {
+      "description": "The `plugin.json` that describes a user-defined provider. For `script` and `agent`, `command` is run with `arguments` from the plugin's own folder and restarted if it exits while Curfew runs.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "id",
+        "name",
+        "kind"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "work-block-plugin/1"
+        },
+        "id": {
+          "$ref": "#/definitions/WorkBlockProviderID"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "kind": {
+          "$ref": "#/definitions/WorkBlockPluginKind"
+        },
+        "command": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "arguments": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "maxLength": 1024
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "script",
+                  "agent"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "command"
+            ],
+            "properties": {
+              "command": true
+            }
+          }
+        }
+      ]
+    },
+    "WorkBlockWebhookDelivery": {
+      "description": "A provider event sent from outside the device. The relay checks `signature`, an HMAC-SHA256 in lowercase hex over the exact UTF-8 bytes of `deliveryId`, a newline, `sentAt`, a newline and the canonical JSON of `event`, keyed with the secret Curfew issued to that provider. Deliveries older than five minutes, or with a `deliveryId` seen before, are refused.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deliveryId",
+        "sentAt",
+        "event",
+        "signature"
+      ],
+      "properties": {
+        "deliveryId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "sentAt": {
+          "$ref": "#/definitions/UTCInstant"
+        },
+        "event": {
+          "$ref": "#/definitions/WorkBlockProviderEvent"
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "WorkBlockEnvironmentChangeKind": {
+      "type": "string",
+      "enum": [
+        "app_launch",
+        "app_activate",
+        "window",
+        "tab",
+        "chrome_profile"
+      ]
+    },
+    "WorkBlockEnvironmentChange": {
+      "description": "Something on the device changed during a block and needs a verdict. Only the fields that apply to `kind` are present. `profileKey` is a random key for a Chrome profile and never its name.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "platform",
+        "appID",
+        "observedAt"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "#/definitions/WorkBlockEnvironmentChangeKind"
+        },
+        "platform": {
+          "$ref": "#/definitions/WorkBlockPlatform"
+        },
+        "appID": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "appName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "windowTitle": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "tabTitle": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "profileKey": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "observedAt": {
+          "$ref": "#/definitions/UTCInstant"
+        }
+      }
+    },
+    "WorkBlockDecision": {
+      "type": "string",
+      "enum": [
+        "allow",
+        "block"
+      ]
+    },
+    "WorkBlockDecidedBy": {
+      "type": "string",
+      "enum": [
+        "safety_set",
+        "required",
+        "owner",
+        "cache",
+        "model",
+        "plugin",
+        "fail_closed"
+      ],
+      "description": "`fail_closed` means no judge could answer in time, so the change was blocked."
+    },
+    "WorkBlockVerdictScope": {
+      "type": "string",
+      "enum": [
+        "exact",
+        "host",
+        "app"
+      ],
+      "description": "How far a cached verdict reaches: the same URL or window, the same site, or the whole app."
+    },
+    "WorkBlockVerdict": {
+      "description": "The judge's answer for one change. `reason` is one short sentence the owner sees when something is blocked.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "decidedBy",
+        "scope"
+      ],
+      "properties": {
+        "decision": {
+          "$ref": "#/definitions/WorkBlockDecision"
+        },
+        "decidedBy": {
+          "$ref": "#/definitions/WorkBlockDecidedBy"
+        },
+        "scope": {
+          "$ref": "#/definitions/WorkBlockVerdictScope"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    }
+  }
+}

@@ -3,24 +3,25 @@
 
 // To parse the JSON, install kotlin's serialization plugin and do:
 //
-// val json                         = Json { allowStructuredMapKeys = true }
-// val curfewAccountContract        = json.parse(CurfewAccountContract.serializer(), jsonString)
-// val curfewAlarmContract          = json.parse(CurfewAlarmContract.serializer(), jsonString)
-// val curfewCallbackContract       = json.parse(CurfewCallbackContract.serializer(), jsonString)
-// val curfewCommitmentContract     = json.parse(CurfewCommitmentContract.serializer(), jsonString)
-// val remoteCommandDeliveryBatch   = json.parse(RemoteCommandDeliveryBatch.serializer(), jsonString)
-// val deviceSessionContract        = json.parse(DeviceSessionContract.serializer(), jsonString)
-// val deviceContract               = json.parse(DeviceContract.serializer(), jsonString)
-// val curfewE2EEContract           = json.parse(CurfewE2EEContract.serializer(), jsonString)
-// val mCPAppResource               = json.parse(MCPAppResource.serializer(), jsonString)
-// val mCPToolRegistry              = json.parse(MCPToolRegistry.serializer(), jsonString)
-// val oAuthContract                = json.parse(OAuthContract.serializer(), jsonString)
-// val mCPPendingRequest            = json.parse(MCPPendingRequest.serializer(), jsonString)
-// val remoteCommandContract        = json.parse(RemoteCommandContract.serializer(), jsonString)
-// val curfewScheduleContract       = json.parse(CurfewScheduleContract.serializer(), jsonString)
-// val deviceSyncContract           = json.parse(DeviceSyncContract.serializer(), jsonString)
-// val internalDeviceIdentityClaims = json.parse(InternalDeviceIdentityClaims.serializer(), jsonString)
-// val curfewWorkBlockContract      = json.parse(CurfewWorkBlockContract.serializer(), jsonString)
+// val json                            = Json { allowStructuredMapKeys = true }
+// val curfewAccountContract           = json.parse(CurfewAccountContract.serializer(), jsonString)
+// val curfewAlarmContract             = json.parse(CurfewAlarmContract.serializer(), jsonString)
+// val curfewCallbackContract          = json.parse(CurfewCallbackContract.serializer(), jsonString)
+// val curfewCommitmentContract        = json.parse(CurfewCommitmentContract.serializer(), jsonString)
+// val remoteCommandDeliveryBatch      = json.parse(RemoteCommandDeliveryBatch.serializer(), jsonString)
+// val deviceSessionContract           = json.parse(DeviceSessionContract.serializer(), jsonString)
+// val deviceContract                  = json.parse(DeviceContract.serializer(), jsonString)
+// val curfewE2EEContract              = json.parse(CurfewE2EEContract.serializer(), jsonString)
+// val mCPAppResource                  = json.parse(MCPAppResource.serializer(), jsonString)
+// val mCPToolRegistry                 = json.parse(MCPToolRegistry.serializer(), jsonString)
+// val oAuthContract                   = json.parse(OAuthContract.serializer(), jsonString)
+// val mCPPendingRequest               = json.parse(MCPPendingRequest.serializer(), jsonString)
+// val remoteCommandContract           = json.parse(RemoteCommandContract.serializer(), jsonString)
+// val curfewScheduleContract          = json.parse(CurfewScheduleContract.serializer(), jsonString)
+// val deviceSyncContract              = json.parse(DeviceSyncContract.serializer(), jsonString)
+// val internalDeviceIdentityClaims    = json.parse(InternalDeviceIdentityClaims.serializer(), jsonString)
+// val curfewWorkBlockProviderContract = json.parse(CurfewWorkBlockProviderContract.serializer(), jsonString)
+// val curfewWorkBlockContract         = json.parse(CurfewWorkBlockContract.serializer(), jsonString)
 
 package studio.hypertext.curfew.protocols
 
@@ -1764,6 +1765,219 @@ enum class Audience(val value: String) {
 }
 
 /**
+ * How a provider (a calendar, Docket, a script, an agent or a webhook) tells Curfew about
+ * work blocks and what each block is for, and how Curfew judges every change on the device
+ * against that context. Calendar and Docket use the same contract as any plugin, so
+ * Curfew's core depends on no provider. A provider can start a block, extend it, or update
+ * its context. It can end only a block it started without a planned end. Nothing in this
+ * contract shortens a planned block.
+ */
+@Serializable
+data class CurfewWorkBlockProviderContract (
+    val change: WorkBlockEnvironmentChange? = null,
+    val event: WorkBlockProviderEvent? = null,
+    val manifest: WorkBlockPluginManifest? = null,
+    val verdict: WorkBlockVerdict? = null,
+    val webhook: WorkBlockWebhookDelivery? = null
+)
+
+/**
+ * Something on the device changed during a block and needs a verdict. Only the fields that
+ * apply to `kind` are present. `profileKey` is a random key for a Chrome profile and never
+ * its name.
+ */
+@Serializable
+data class WorkBlockEnvironmentChange (
+    val appID: String,
+    val appName: String? = null,
+    val kind: WorkBlockEnvironmentChangeKind,
+    val observedAt: String,
+    val platform: WorkBlockPlatform,
+    val profileKey: String? = null,
+    val tabTitle: String? = null,
+    val url: String? = null,
+    val windowTitle: String? = null
+)
+
+@Serializable
+enum class WorkBlockEnvironmentChangeKind(val value: String) {
+    @SerialName("app_activate") AppActivate("app_activate"),
+    @SerialName("app_launch") AppLaunch("app_launch"),
+    @SerialName("chrome_profile") ChromeProfile("chrome_profile"),
+    @SerialName("tab") Tab("tab"),
+    @SerialName("window") Window("window");
+}
+
+@Serializable
+enum class WorkBlockPlatform(val value: String) {
+    @SerialName("android") Android("android"),
+    @SerialName("macos") Macos("macos");
+}
+
+/**
+ * One report from a provider. `started` needs `key`, `start` and `context`, and
+ * `plannedEnd` when the block has an end. `extended` needs `key` and `plannedEnd`; an
+ * earlier end changes nothing. `context_updated` needs `key` and `context`. `ended` needs
+ * `key` and only ends a block that has no planned end. `health` needs `healthy`; a provider
+ * that reports itself unhealthy keeps its blocks running.
+ */
+@Serializable
+data class WorkBlockProviderEvent (
+    val context: WorkBlockContext? = null,
+    val healthy: Boolean? = null,
+    val key: String? = null,
+    val observedAt: String,
+    val plannedEnd: String? = null,
+    val provider: String,
+    val schemaVersion: EventSchemaVersion,
+    val start: String? = null,
+    val type: WorkBlockProviderEventType
+)
+
+/**
+ * Everything known about what a block is for. The judge reads all of it. `details` holds a
+ * task description or event notes as plain text.
+ */
+@Serializable
+data class WorkBlockContext (
+    /**
+     * The Chrome profile the work belongs in, by its display name. Other profiles are off-task
+     * during the block.
+     */
+    val chromeProfile: String? = null,
+
+    val details: String? = null,
+    val requiredApps: List<WorkBlockRequiredApp>? = null,
+    val requiredSites: List<WorkBlockRequiredSite>? = null,
+    val title: String
+)
+
+/**
+ * An app the work needs. `id` is the bundle identifier on macOS or the package name on
+ * Android.
+ */
+@Serializable
+data class WorkBlockRequiredApp (
+    val id: String,
+    val name: String? = null,
+    val platform: WorkBlockPlatform
+)
+
+/**
+ * A website the work needs. `host` matches that host and its subdomains. `pathPrefix`, when
+ * present, limits the match to paths that start with it.
+ */
+@Serializable
+data class WorkBlockRequiredSite (
+    val host: String,
+    val pathPrefix: String? = null
+)
+
+@Serializable
+enum class EventSchemaVersion(val value: String) {
+    @SerialName("work-block-provider/1") WorkBlockProvider1("work-block-provider/1");
+}
+
+@Serializable
+enum class WorkBlockProviderEventType(val value: String) {
+    @SerialName("context_updated") ContextUpdated("context_updated"),
+    @SerialName("ended") Ended("ended"),
+    @SerialName("extended") Extended("extended"),
+    @SerialName("health") Health("health"),
+    @SerialName("started") Started("started");
+}
+
+/**
+ * The `plugin.json` that describes a user-defined provider. For `script` and `agent`,
+ * `command` is run with `arguments` from the plugin's own folder and restarted if it exits
+ * while Curfew runs.
+ */
+@Serializable
+data class WorkBlockPluginManifest (
+    val arguments: List<String>? = null,
+    val command: String? = null,
+    val id: String,
+    val kind: WorkBlockPluginKind,
+    val name: String,
+    val schemaVersion: ManifestSchemaVersion
+)
+
+/**
+ * `script` and `agent` are commands Curfew runs; each line they write to standard output is
+ * one WorkBlockProviderEvent. `callback` posts events to Curfew's local endpoint. `webhook`
+ * posts signed deliveries to the owner's Curfew Sync relay.
+ */
+@Serializable
+enum class WorkBlockPluginKind(val value: String) {
+    @SerialName("agent") Agent("agent"),
+    @SerialName("callback") Callback("callback"),
+    @SerialName("script") Script("script"),
+    @SerialName("webhook") Webhook("webhook");
+}
+
+@Serializable
+enum class ManifestSchemaVersion(val value: String) {
+    @SerialName("work-block-plugin/1") WorkBlockPlugin1("work-block-plugin/1");
+}
+
+/**
+ * The judge's answer for one change. `reason` is one short sentence the owner sees when
+ * something is blocked.
+ */
+@Serializable
+data class WorkBlockVerdict (
+    val decidedBy: WorkBlockDecidedBy,
+    val decision: WorkBlockDecision,
+    val reason: String? = null,
+    val scope: WorkBlockVerdictScope
+)
+
+/**
+ * `fail_closed` means no judge could answer in time, so the change was blocked.
+ */
+@Serializable
+enum class WorkBlockDecidedBy(val value: String) {
+    @SerialName("cache") Cache("cache"),
+    @SerialName("fail_closed") FailClosed("fail_closed"),
+    @SerialName("model") Model("model"),
+    @SerialName("owner") Owner("owner"),
+    @SerialName("plugin") Plugin("plugin"),
+    @SerialName("required") Required("required"),
+    @SerialName("safety_set") SafetySet("safety_set");
+}
+
+@Serializable
+enum class WorkBlockDecision(val value: String) {
+    @SerialName("allow") Allow("allow"),
+    @SerialName("block") Block("block");
+}
+
+/**
+ * How far a cached verdict reaches: the same URL or window, the same site, or the whole app.
+ */
+@Serializable
+enum class WorkBlockVerdictScope(val value: String) {
+    @SerialName("app") App("app"),
+    @SerialName("exact") Exact("exact"),
+    @SerialName("host") Host("host");
+}
+
+/**
+ * A provider event sent from outside the device. The relay checks `signature`, an
+ * HMAC-SHA256 in lowercase hex over the exact UTF-8 bytes of `deliveryId`, a newline,
+ * `sentAt`, a newline and the canonical JSON of `event`, keyed with the secret Curfew
+ * issued to that provider. Deliveries older than five minutes, or with a `deliveryId` seen
+ * before, are refused.
+ */
+@Serializable
+data class WorkBlockWebhookDelivery (
+    val deliveryId: String,
+    val event: WorkBlockProviderEvent,
+    val sentAt: String,
+    val signature: String
+)
+
+/**
  * Requests that start or extend a work block on the owner's Mac from the CLI, the local MCP
  * server, or the loopback HTTP endpoint. A request can only start or extend a block;
  * nothing in this contract ends or shortens one.
@@ -1782,12 +1996,12 @@ data class CurfewWorkBlockContract (
 @Serializable
 data class WorkBlockStartRequest (
     val profile: String,
-    val schemaVersion: SchemaVersion,
+    val schemaVersion: RequestSchemaVersion,
     val until: String
 )
 
 @Serializable
-enum class SchemaVersion(val value: String) {
+enum class RequestSchemaVersion(val value: String) {
     @SerialName("work-block-start/1") WorkBlockStart1("work-block-start/1");
 }
 
