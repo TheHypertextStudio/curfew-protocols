@@ -354,6 +354,312 @@ export interface CallbackReceiptAcceptance {
   macDisposition: "valid"
 }
 
+// From checkpoint.json
+
+/**
+ * When a checkpoint is asked on its weekdays. `at` asks at one local time. `window` asks once at a time each device picks inside the window. `every` asks repeatedly from `from` to `until`, every `everyMinutes`. `day_start` asks when the person starts the day: Sunrise on the Mac, stopping the alarm on Android. `bedtime` asks when bedtime begins. A client that cannot observe a trigger skips it rather than guessing a time.
+ */
+export type CheckpointTriggerV1 =
+  | {
+      kind: "at"
+      time: LocalTime
+    }
+  | {
+      kind: "window"
+      start: LocalTime
+      end: LocalTime
+    }
+  | {
+      kind: "every"
+      from: LocalTime
+      until: LocalTime
+      everyMinutes: number
+    }
+  | {
+      kind: "day_start"
+    }
+  | {
+      kind: "bedtime"
+    }
+export type LocalTime = string
+
+/**
+ * One question. A rating runs from 1 to scaleMax.
+ */
+export type CheckpointQuestionV1 =
+  | {
+      kind: "rating"
+      id: CheckpointQuestionId
+      prompt: CheckpointPrompt
+      scaleMax: number
+      lowLabel?: string
+      highLabel?: string
+    }
+  | {
+      kind: "yes_no"
+      id: CheckpointQuestionId
+      prompt: CheckpointPrompt
+    }
+  | {
+      kind: "choice"
+      id: CheckpointQuestionId
+      prompt: CheckpointPrompt
+      /**
+       * @minItems 2
+       * @maxItems 6
+       */
+      options:
+        | [string, string]
+        | [string, string, string]
+        | [string, string, string, string]
+        | [string, string, string, string, string]
+        | [string, string, string, string, string, string]
+    }
+  | {
+      kind: "text"
+      id: CheckpointQuestionId
+      prompt: CheckpointPrompt
+    }
+
+/**
+ * Stable question identifier. Answers are keyed by it, so a client keeps it when the prompt is reworded. Clients compare IDs case-insensitively because the Mac writes uppercase UUIDs.
+ */
+export type CheckpointQuestionId = string
+export type CheckpointPrompt = string
+
+/**
+ * One answer with the question as it read when answered, so history survives edits and deletion. `choice` stores the chosen label. An empty text answer is omitted rather than stored.
+ */
+export type CheckpointAnswerV1 =
+  | {
+      kind: "rating"
+      questionId: CheckpointQuestionId
+      prompt: CheckpointPrompt
+      value: number
+      scaleMax: number
+    }
+  | {
+      kind: "yes_no"
+      questionId: CheckpointQuestionId
+      prompt: CheckpointPrompt
+      value: boolean
+    }
+  | {
+      kind: "choice"
+      questionId: CheckpointQuestionId
+      prompt: CheckpointPrompt
+      value: string
+    }
+  | {
+      kind: "text"
+      questionId: CheckpointQuestionId
+      prompt: CheckpointPrompt
+      value: string
+    }
+
+/**
+ * Plaintext for the two encrypted checkpoint namespaces. A checkpoint is a short set of questions Curfew asks at a time of day, at the start of the day or at bedtime. Every Curfew client stores the same checkpoints and the same answers: the Mac's morning and evening reflections are the checkpoints whose trigger is `day_start` and `bedtime`, and Android's scheduled checkpoints use the time triggers. Each `checkpoints` record holds one CheckpointDefinitionV1 and each `checkpoint_entries` record holds one CheckpointEntryV1; the record ID is the checkpoint or entry ID.
+ */
+export interface CurfewCheckpointContract {
+  definition?: CheckpointDefinitionV1
+  entry?: CheckpointEntryV1
+}
+
+/**
+ * Plaintext of one `checkpoints` record. `deleted` is a tombstone: clients remove the checkpoint and keep its entries, which carry their own snapshots. A record ID that a client already uses for a built-in reflection replaces that reflection's prompts and on/off state.
+ */
+export interface CheckpointDefinitionV1 {
+  schemaVersion: 1
+  id: CanonicalUUID
+  name: string
+  enabled: boolean
+  trigger: CheckpointTriggerV1
+  /**
+   * @minItems 1
+   * @maxItems 7
+   */
+  weekdays:
+    | ["monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday"]
+    | [
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday",
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday"
+      ]
+    | [
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday",
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday",
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday"
+      ]
+    | [
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday",
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday",
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday",
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday"
+      ]
+    | [
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday",
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday",
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday",
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday",
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday"
+      ]
+    | [
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday",
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday",
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday",
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday",
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday",
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday"
+      ]
+    | [
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday",
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday",
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday",
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday",
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday",
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday",
+        "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday"
+      ]
+  /**
+   * @minItems 1
+   * @maxItems 10
+   */
+  questions:
+    | [CheckpointQuestionV1]
+    | [CheckpointQuestionV1, CheckpointQuestionV1]
+    | [CheckpointQuestionV1, CheckpointQuestionV1, CheckpointQuestionV1]
+    | [CheckpointQuestionV1, CheckpointQuestionV1, CheckpointQuestionV1, CheckpointQuestionV1]
+    | [CheckpointQuestionV1, CheckpointQuestionV1, CheckpointQuestionV1, CheckpointQuestionV1, CheckpointQuestionV1]
+    | [
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1
+      ]
+    | [
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1
+      ]
+    | [
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1
+      ]
+    | [
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1
+      ]
+    | [
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1,
+        CheckpointQuestionV1
+      ]
+  /**
+   * How a phone alerts. Desktop clients ignore it. Omitted means chime.
+   */
+  cue?: "chime" | "vibrate" | "silent"
+  deleted?: boolean
+}
+
+/**
+ * Plaintext of one `checkpoint_entries` record: one time a checkpoint was asked and what happened. Entries are written once when resolved; a prompt that is still open is not synced. `askedOn` is the local calendar date where it was asked, so a day's history groups the same way on every device.
+ */
+export interface CheckpointEntryV1 {
+  schemaVersion: 1
+  id: CanonicalUUID
+  checkpointId: CanonicalUUID
+  checkpointName: string
+  askedAt: UTCInstant
+  askedOn: string
+  status: "answered" | "skipped" | "missed"
+  resolvedAt?: UTCInstant
+  /**
+   * @maxItems 10
+   */
+  answers:
+    | []
+    | [CheckpointAnswerV1]
+    | [CheckpointAnswerV1, CheckpointAnswerV1]
+    | [CheckpointAnswerV1, CheckpointAnswerV1, CheckpointAnswerV1]
+    | [CheckpointAnswerV1, CheckpointAnswerV1, CheckpointAnswerV1, CheckpointAnswerV1]
+    | [CheckpointAnswerV1, CheckpointAnswerV1, CheckpointAnswerV1, CheckpointAnswerV1, CheckpointAnswerV1]
+    | [
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1
+      ]
+    | [
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1
+      ]
+    | [
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1
+      ]
+    | [
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1
+      ]
+    | [
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1,
+        CheckpointAnswerV1
+      ]
+}
+
 // From commitment.json
 
 export type CommitmentIdentifier = string
@@ -623,6 +929,8 @@ export type EncryptedRecordNamespace =
   | "campaigns"
   | "device_state"
   | "account_settings"
+  | "checkpoints"
+  | "checkpoint_entries"
 
 /**
  * Opaque encrypted synchronization records and account-root-key distribution. Coordinators store ciphertext and monotonic headers but never receive account root keys or plaintext settings.
@@ -2626,7 +2934,6 @@ export interface RemoteCommandJWK {
  * Mutually exclusive release authority. A wake-enabled day cannot carry or edit a fixed unlock.
  */
 export type ReleasePolicy = FixedUnlockReleasePolicy | AccountWakeCampaignReleasePolicy
-export type LocalTime = string
 
 /**
  * Executable anti-bypass policy. Strengthening begins at the next local midnight. Weakening waits at least 24 hours and never begins while a lockout is active.
