@@ -40,19 +40,13 @@
     },
     "WorkBlockPlatform": {
       "type": "string",
-      "enum": [
-        "macos",
-        "android"
-      ]
+      "enum": ["macos", "android"]
     },
     "WorkBlockRequiredApp": {
       "description": "An app the work needs. `id` is the bundle identifier on macOS or the package name on Android.",
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "platform",
-        "id"
-      ],
+      "required": ["platform", "id"],
       "properties": {
         "platform": {
           "$ref": "#/definitions/WorkBlockPlatform"
@@ -72,9 +66,7 @@
       "description": "A website the work needs. `host` matches that host and its subdomains. `pathPrefix`, when present, limits the match to paths that start with it.",
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "host"
-      ],
+      "required": ["host"],
       "properties": {
         "host": {
           "type": "string",
@@ -91,9 +83,7 @@
       "description": "Everything known about what a block is for. The judge reads all of it. `details` holds a task description or event notes as plain text.",
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "title"
-      ],
+      "required": ["title"],
       "properties": {
         "title": {
           "type": "string",
@@ -127,24 +117,13 @@
     },
     "WorkBlockProviderEventType": {
       "type": "string",
-      "enum": [
-        "started",
-        "extended",
-        "context_updated",
-        "ended",
-        "health"
-      ]
+      "enum": ["started", "extended", "context_updated", "ended", "health"]
     },
     "WorkBlockProviderEvent": {
       "description": "One report from a provider. `started` needs `key`, `start` and `context`, and `plannedEnd` when the block has an end. `extended` needs `key` and `plannedEnd`; an earlier end changes nothing. `context_updated` needs `key` and `context`. `ended` needs `key` and only ends a block that has no planned end. `health` needs `healthy`; a provider that reports itself unhealthy keeps its blocks running.",
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "schemaVersion",
-        "type",
-        "provider",
-        "observedAt"
-      ],
+      "required": ["schemaVersion", "type", "provider", "observedAt"],
       "properties": {
         "schemaVersion": {
           "type": "string",
@@ -185,11 +164,7 @@
             }
           },
           "then": {
-            "required": [
-              "key",
-              "start",
-              "context"
-            ],
+            "required": ["key", "start", "context"],
             "properties": {
               "key": true,
               "start": true,
@@ -206,10 +181,7 @@
             }
           },
           "then": {
-            "required": [
-              "key",
-              "plannedEnd"
-            ],
+            "required": ["key", "plannedEnd"],
             "properties": {
               "key": true,
               "plannedEnd": true
@@ -225,10 +197,7 @@
             }
           },
           "then": {
-            "required": [
-              "key",
-              "context"
-            ],
+            "required": ["key", "context"],
             "properties": {
               "key": true,
               "context": true
@@ -244,9 +213,7 @@
             }
           },
           "then": {
-            "required": [
-              "key"
-            ],
+            "required": ["key"],
             "properties": {
               "key": true
             }
@@ -261,9 +228,7 @@
             }
           },
           "then": {
-            "required": [
-              "healthy"
-            ],
+            "required": ["healthy"],
             "properties": {
               "healthy": true
             }
@@ -273,24 +238,14 @@
     },
     "WorkBlockPluginKind": {
       "type": "string",
-      "enum": [
-        "script",
-        "agent",
-        "callback",
-        "webhook"
-      ],
+      "enum": ["script", "agent", "callback", "webhook"],
       "description": "`script` and `agent` are commands Curfew runs; each line they write to standard output is one WorkBlockProviderEvent. `callback` posts events to Curfew's local endpoint. `webhook` posts signed deliveries to the owner's Curfew Sync relay."
     },
     "WorkBlockPluginManifest": {
       "description": "The `plugin.json` that describes a user-defined provider. For `script` and `agent`, `command` is run with `arguments` from the plugin's own folder and restarted if it exits while Curfew runs.",
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "schemaVersion",
-        "id",
-        "name",
-        "kind"
-      ],
+      "required": ["schemaVersion", "id", "name", "kind"],
       "properties": {
         "schemaVersion": {
           "type": "string",
@@ -326,17 +281,12 @@
           "if": {
             "properties": {
               "kind": {
-                "enum": [
-                  "script",
-                  "agent"
-                ]
+                "enum": ["script", "agent"]
               }
             }
           },
           "then": {
-            "required": [
-              "command"
-            ],
+            "required": ["command"],
             "properties": {
               "command": true
             }
@@ -348,12 +298,7 @@
       "description": "A provider event sent from outside the device. The relay checks `signature`, an HMAC-SHA256 in lowercase hex over the exact UTF-8 bytes of `deliveryId`, a newline, `sentAt`, a newline and the canonical JSON of `event`, keyed with the secret Curfew issued to that provider. Deliveries older than five minutes, or with a `deliveryId` seen before, are refused.",
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "deliveryId",
-        "sentAt",
-        "event",
-        "signature"
-      ],
+      "required": ["deliveryId", "sentAt", "event", "signature"],
       "properties": {
         "deliveryId": {
           "type": "string",
@@ -373,24 +318,13 @@
     },
     "WorkBlockEnvironmentChangeKind": {
       "type": "string",
-      "enum": [
-        "app_launch",
-        "app_activate",
-        "window",
-        "tab",
-        "chrome_profile"
-      ]
+      "enum": ["app_launch", "app_activate", "window", "tab", "chrome_profile"]
     },
     "WorkBlockEnvironmentChange": {
       "description": "Something on the device changed during a block and needs a verdict. Only the fields that apply to `kind` are present. `profileKey` is a random key for a Chrome profile and never its name.",
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "kind",
-        "platform",
-        "appID",
-        "observedAt"
-      ],
+      "required": ["kind", "platform", "appID", "observedAt"],
       "properties": {
         "kind": {
           "$ref": "#/definitions/WorkBlockEnvironmentChangeKind"
@@ -430,42 +364,23 @@
     },
     "WorkBlockDecision": {
       "type": "string",
-      "enum": [
-        "allow",
-        "block"
-      ]
+      "enum": ["allow", "block"]
     },
     "WorkBlockDecidedBy": {
       "type": "string",
-      "enum": [
-        "safety_set",
-        "required",
-        "owner",
-        "cache",
-        "model",
-        "plugin",
-        "fail_closed"
-      ],
+      "enum": ["safety_set", "required", "owner", "cache", "model", "plugin", "fail_closed"],
       "description": "`fail_closed` means no judge could answer in time, so the change was blocked."
     },
     "WorkBlockVerdictScope": {
       "type": "string",
-      "enum": [
-        "exact",
-        "host",
-        "app"
-      ],
+      "enum": ["exact", "host", "app"],
       "description": "How far a cached verdict reaches: the same URL or window, the same site, or the whole app."
     },
     "WorkBlockVerdict": {
       "description": "The judge's answer for one change. `reason` is one short sentence the owner sees when something is blocked.",
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "decision",
-        "decidedBy",
-        "scope"
-      ],
+      "required": ["decision", "decidedBy", "scope"],
       "properties": {
         "decision": {
           "$ref": "#/definitions/WorkBlockDecision"
