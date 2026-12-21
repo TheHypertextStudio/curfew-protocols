@@ -14,8 +14,9 @@ describe('internal versioned artifacts', () => {
     );
 
     expect(pkg.name).toBe('@thehypertextstudio/curfew-protocols');
-    // Keep every coordinated consumer on the exact supported 0.0.x line.
-    expect(pkg.version).toMatch(/^0\.0\.(0|[1-9][0-9]*)$/);
+    // Keep every coordinated consumer on a strict SemVer release at or above 0.1.0.
+    expect(pkg.version).toMatch(/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/);
+    expect(pkg.version).not.toMatch(/^0\.0\./);
     expect(pkg.files).toContain('generated/kotlin/build.gradle.kts');
     expect(pkg.files).toContain('generated/kotlin/src/main');
     expect(pkg.files).not.toContain('generated/kotlin');
