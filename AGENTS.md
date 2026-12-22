@@ -56,6 +56,12 @@ pnpm test:kotlin # generated Kotlin/JVM compile and shared-vector tests
 - Swift consumers (`swift build` against this package's `Package.swift`) succeed.
 - Kotlin consumers (`pnpm test:kotlin`) compile and pass the shared vector corpus.
 
+## Pull requests
+
+A pull request exists to give other developers understanding. Write every description from
+[the Studio's template](https://github.com/TheHypertextStudio/.github/blob/main/.github/pull_request_template.md),
+which never appears in a clone, and match its depth to the size of the change.
+
 ## Worktree preparation
 
 Run `./run setup` for a fresh worktree. It installs the pinned Studio toolchain and this repository's dependencies.
