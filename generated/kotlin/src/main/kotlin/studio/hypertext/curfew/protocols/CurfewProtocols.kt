@@ -21,6 +21,7 @@
 // val curfewScheduleContract          = json.parse(CurfewScheduleContract.serializer(), jsonString)
 // val deviceSyncContract              = json.parse(DeviceSyncContract.serializer(), jsonString)
 // val internalDeviceIdentityClaims    = json.parse(InternalDeviceIdentityClaims.serializer(), jsonString)
+// val curfewUnlockContract            = json.parse(CurfewUnlockContract.serializer(), jsonString)
 // val curfewWorkBlockProviderContract = json.parse(CurfewWorkBlockProviderContract.serializer(), jsonString)
 // val curfewWorkBlockContract         = json.parse(CurfewWorkBlockContract.serializer(), jsonString)
 
@@ -1158,7 +1159,8 @@ enum class EncryptedRecordNamespace(val value: String) {
     @SerialName("checkpoint_entries") CheckpointEntries("checkpoint_entries"),
     @SerialName("checkpoints") Checkpoints("checkpoints"),
     @SerialName("device_state") DeviceState("device_state"),
-    @SerialName("policy") Policy("policy");
+    @SerialName("policy") Policy("policy"),
+    @SerialName("unlocks") Unlocks("unlocks");
 }
 
 @Serializable
@@ -1909,6 +1911,74 @@ data class InternalDeviceIdentityClaims (
 @Serializable
 enum class Audience(val value: String) {
     @SerialName("curfew-user-coordinator") CurfewUserCoordinator("curfew-user-coordinator");
+}
+
+/**
+ * Plaintext for the encrypted `unlocks` namespace: one history of every time Curfew was
+ * opened early, whichever app, page or assistant did it. The record ID is the unlock ID.
+ */
+@Serializable
+data class CurfewUnlockContract (
+    val unlock: UnlockRecordV1? = null
+)
+
+/**
+ * One early unlock and the reason given for it. Fields shared with RemoteOverride keep its
+ * names, limits and meaning. The device that was unlocked writes the record when the unlock
+ * takes effect. When a RemoteOverride caused it, `id` is its overrideId, so several target
+ * devices describe one record: the first one writes it and the others leave it alone.
+ * Clients write a record once and never shorten the reason, so an input must stop at 500
+ * characters. A normal morning unlock is not recorded here.
+ */
+@Serializable
+data class UnlockRecordV1 (
+    val authorizedBy: UnlockAuthority,
+
+    /**
+     * How long the unlock lasts. Absent when it has no set end, such as an ended work block or
+     * a stopped alarm.
+     */
+    val durationMinutes: Long? = null,
+
+    val id: String,
+    val kind: UnlockSubject,
+
+    /**
+     * Name of the work block or alarm when it was opened.
+     */
+    val label: String? = null,
+
+    /**
+     * The reason as typed, with surrounding whitespace removed.
+     */
+    val reason: String,
+
+    val schemaVersion: Long,
+    val startsAt: String,
+    val targetDeviceIds: List<String>
+)
+
+/**
+ * Who allowed it: `device` for an unlock made on the device itself, or the RemoteOverride
+ * value.
+ */
+@Serializable
+enum class UnlockAuthority(val value: String) {
+    @SerialName("device") Device("device"),
+    @SerialName("fresh_web_aal2") FreshWebAal2("fresh_web_aal2"),
+    @SerialName("mcp_preauthorized_client") MCPPreauthorizedClient("mcp_preauthorized_client"),
+    @SerialName("mcp_user_approval") MCPUserApproval("mcp_user_approval");
+}
+
+/**
+ * What was opened early: a night lock, a work block, or an alarm that was stopped without
+ * finishing its task.
+ */
+@Serializable
+enum class UnlockSubject(val value: String) {
+    @SerialName("alarm") Alarm("alarm"),
+    @SerialName("lock") Lock("lock"),
+    @SerialName("work_block") WorkBlock("work_block");
 }
 
 /**

@@ -35,7 +35,8 @@
         "device_state",
         "account_settings",
         "checkpoints",
-        "checkpoint_entries"
+        "checkpoint_entries",
+        "unlocks"
       ]
     },
     "EncryptedRecord": {

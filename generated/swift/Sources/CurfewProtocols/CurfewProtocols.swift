@@ -21,6 +21,7 @@
 //   let curfewScheduleContract = try CurfewScheduleContract(json)
 //   let deviceSyncContract = try DeviceSyncContract(json)
 //   let internalDeviceIdentityClaims = try InternalDeviceIdentityClaims(json)
+//   let curfewUnlockContract = try CurfewUnlockContract(json)
 //   let curfewWorkBlockProviderContract = try CurfewWorkBlockProviderContract(json)
 //   let curfewWorkBlockContract = try CurfewWorkBlockContract(json)
 
@@ -4228,6 +4229,7 @@ public enum EncryptedRecordNamespace: String, Codable {
     case checkpoints = "checkpoints"
     case deviceState = "device_state"
     case policy = "policy"
+    case unlocks = "unlocks"
 }
 
 public enum SignatureAlgorithm: String, Codable {
@@ -6935,6 +6937,160 @@ public extension InternalDeviceIdentityClaims {
 
 public enum Audience: String, Codable {
     case curfewUserCoordinator = "curfew-user-coordinator"
+}
+
+/// Plaintext for the encrypted `unlocks` namespace: one history of every time Curfew was
+/// opened early, whichever app, page or assistant did it. The record ID is the unlock ID.
+// MARK: - CurfewUnlockContract
+public struct CurfewUnlockContract: Codable {
+    public let unlock: UnlockRecordV1?
+
+    public init(unlock: UnlockRecordV1?) {
+        self.unlock = unlock
+    }
+}
+
+// MARK: CurfewUnlockContract convenience initializers and mutators
+
+public extension CurfewUnlockContract {
+    init(data: Data) throws {
+        self = try newJSONDecoder().decode(CurfewUnlockContract.self, from: data)
+    }
+
+    init(_ json: String, using encoding: String.Encoding = .utf8) throws {
+        guard let data = json.data(using: encoding) else {
+            throw NSError(domain: "JSONDecoding", code: 0, userInfo: nil)
+        }
+        try self.init(data: data)
+    }
+
+    init(fromURL url: URL) throws {
+        try self.init(data: try Data(contentsOf: url))
+    }
+
+    func with(
+        unlock: UnlockRecordV1?? = nil
+    ) -> CurfewUnlockContract {
+        return CurfewUnlockContract(
+            unlock: unlock ?? self.unlock
+        )
+    }
+
+    func jsonData() throws -> Data {
+        return try newJSONEncoder().encode(self)
+    }
+
+    func jsonString(encoding: String.Encoding = .utf8) throws -> String? {
+        return String(data: try self.jsonData(), encoding: encoding)
+    }
+}
+
+/// One early unlock and the reason given for it. Fields shared with RemoteOverride keep its
+/// names, limits and meaning. The device that was unlocked writes the record when the unlock
+/// takes effect. When a RemoteOverride caused it, `id` is its overrideId, so several target
+/// devices describe one record: the first one writes it and the others leave it alone.
+/// Clients write a record once and never shorten the reason, so an input must stop at 500
+/// characters. A normal morning unlock is not recorded here.
+// MARK: - UnlockRecordV1
+public struct UnlockRecordV1: Codable {
+    public let authorizedBy: UnlockAuthority
+    /// How long the unlock lasts. Absent when it has no set end, such as an ended work block or
+    /// a stopped alarm.
+    public let durationMinutes: Int?
+    public let id: String
+    public let kind: UnlockSubject
+    /// Name of the work block or alarm when it was opened.
+    public let label: String?
+    /// The reason as typed, with surrounding whitespace removed.
+    public let reason: String
+    public let schemaVersion: Int
+    public let startsAt: String
+    public let targetDeviceIDS: [String]
+
+    public enum CodingKeys: String, CodingKey {
+        case authorizedBy, durationMinutes, id, kind, label, reason, schemaVersion, startsAt
+        case targetDeviceIDS = "targetDeviceIds"
+    }
+
+    public init(authorizedBy: UnlockAuthority, durationMinutes: Int?, id: String, kind: UnlockSubject, label: String?, reason: String, schemaVersion: Int, startsAt: String, targetDeviceIDS: [String]) {
+        self.authorizedBy = authorizedBy
+        self.durationMinutes = durationMinutes
+        self.id = id
+        self.kind = kind
+        self.label = label
+        self.reason = reason
+        self.schemaVersion = schemaVersion
+        self.startsAt = startsAt
+        self.targetDeviceIDS = targetDeviceIDS
+    }
+}
+
+// MARK: UnlockRecordV1 convenience initializers and mutators
+
+public extension UnlockRecordV1 {
+    init(data: Data) throws {
+        self = try newJSONDecoder().decode(UnlockRecordV1.self, from: data)
+    }
+
+    init(_ json: String, using encoding: String.Encoding = .utf8) throws {
+        guard let data = json.data(using: encoding) else {
+            throw NSError(domain: "JSONDecoding", code: 0, userInfo: nil)
+        }
+        try self.init(data: data)
+    }
+
+    init(fromURL url: URL) throws {
+        try self.init(data: try Data(contentsOf: url))
+    }
+
+    func with(
+        authorizedBy: UnlockAuthority? = nil,
+        durationMinutes: Int?? = nil,
+        id: String? = nil,
+        kind: UnlockSubject? = nil,
+        label: String?? = nil,
+        reason: String? = nil,
+        schemaVersion: Int? = nil,
+        startsAt: String? = nil,
+        targetDeviceIDS: [String]? = nil
+    ) -> UnlockRecordV1 {
+        return UnlockRecordV1(
+            authorizedBy: authorizedBy ?? self.authorizedBy,
+            durationMinutes: durationMinutes ?? self.durationMinutes,
+            id: id ?? self.id,
+            kind: kind ?? self.kind,
+            label: label ?? self.label,
+            reason: reason ?? self.reason,
+            schemaVersion: schemaVersion ?? self.schemaVersion,
+            startsAt: startsAt ?? self.startsAt,
+            targetDeviceIDS: targetDeviceIDS ?? self.targetDeviceIDS
+        )
+    }
+
+    func jsonData() throws -> Data {
+        return try newJSONEncoder().encode(self)
+    }
+
+    func jsonString(encoding: String.Encoding = .utf8) throws -> String? {
+        return String(data: try self.jsonData(), encoding: encoding)
+    }
+}
+
+/// Who allowed it: `device` for an unlock made on the device itself, or the RemoteOverride
+/// value.
+public enum UnlockAuthority: String, Codable {
+    case device = "device"
+    case freshWebAal2 = "fresh_web_aal2"
+    case mcpPreauthorizedClient = "mcp_preauthorized_client"
+    case mcpUserApproval = "mcp_user_approval"
+}
+
+/// What was opened early: a night lock, a work block, or an alarm that was stopped without
+/// finishing its task.
+public enum UnlockSubject: String, Codable {
+    case alarm = "alarm"
+    case lock = "lock"
+    case workBlock = "work_block"
 }
 
 /// How a provider (a calendar, Docket, a script, an agent or a webhook) tells Curfew about

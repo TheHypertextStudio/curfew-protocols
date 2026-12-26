@@ -931,6 +931,7 @@ export type EncryptedRecordNamespace =
   | "account_settings"
   | "checkpoints"
   | "checkpoint_entries"
+  | "unlocks"
 
 /**
  * Opaque encrypted synchronization records and account-root-key distribution. Coordinators store ciphertext and monotonic headers but never receive account root keys or plaintext settings.
@@ -3111,6 +3112,53 @@ export interface ExpiredResultPublication {
   sequence: number
   stage: "expired"
   resolvedAt: UTCInstant
+}
+
+// From unlock.json
+
+/**
+ * What was opened early: a night lock, a work block, or an alarm that was stopped without finishing its task.
+ */
+export type UnlockSubject = "lock" | "work_block" | "alarm"
+
+/**
+ * Who allowed it: `device` for an unlock made on the device itself, or the RemoteOverride value.
+ */
+export type UnlockAuthority = "device" | "fresh_web_aal2" | "mcp_user_approval" | "mcp_preauthorized_client"
+
+/**
+ * Plaintext for the encrypted `unlocks` namespace: one history of every time Curfew was opened early, whichever app, page or assistant did it. The record ID is the unlock ID.
+ */
+export interface CurfewUnlockContract {
+  unlock?: UnlockRecordV1
+}
+
+/**
+ * One early unlock and the reason given for it. Fields shared with RemoteOverride keep its names, limits and meaning. The device that was unlocked writes the record when the unlock takes effect. When a RemoteOverride caused it, `id` is its overrideId, so several target devices describe one record: the first one writes it and the others leave it alone. Clients write a record once and never shorten the reason, so an input must stop at 500 characters. A normal morning unlock is not recorded here.
+ */
+export interface UnlockRecordV1 {
+  schemaVersion: 1
+  id: CanonicalUUID
+  kind: UnlockSubject
+  /**
+   * @minItems 1
+   * @maxItems 32
+   */
+  targetDeviceIds: [CanonicalUUID, ...CanonicalUUID[]]
+  /**
+   * The reason as typed, with surrounding whitespace removed.
+   */
+  reason: string
+  startsAt: UTCInstant
+  /**
+   * How long the unlock lasts. Absent when it has no set end, such as an ended work block or a stopped alarm.
+   */
+  durationMinutes?: number
+  authorizedBy: UnlockAuthority
+  /**
+   * Name of the work block or alarm when it was opened.
+   */
+  label?: string
 }
 
 // From work-block-provider.json
