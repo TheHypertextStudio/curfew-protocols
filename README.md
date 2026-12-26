@@ -1,12 +1,8 @@
-# curfew-protocols
+# Curfew protocols
 
 The data formats shared by the [Curfew](https://thecurfew.app) apps and sync service.
 
-JSON Schemas in [`schemas/`](schemas) define every format. The TypeScript, Swift and Kotlin types are generated from them, so [Curfew for Mac](https://github.com/TheHypertextStudio/curfew), [Curfew for Android](https://github.com/TheHypertextStudio/curfew-android) and the sync service all read and write the same data. Use this package if you want to build something that talks to Curfew.
-
-The formats can still change between releases until version 1.0. The [changelog](CHANGELOG.md) lists what changed in each one.
-
-## What it covers
+JSON Schemas define every format. The TypeScript, Swift and Kotlin types are generated from them, so [Curfew for Mac](https://github.com/TheHypertextStudio/curfew), [Curfew for Android](https://github.com/TheHypertextStudio/curfew-android) and the sync service all read and write the same data. Use this package if you want to build something that talks to Curfew.
 
 | Area                            | Schemas                                                               |
 | ------------------------------- | --------------------------------------------------------------------- |
@@ -17,7 +13,9 @@ The formats can still change between releases until version 1.0. The [changelog]
 | Encrypted records and recovery  | `e2ee`                                                                |
 | Remote control and MCP tools    | `remote-command`, `mcp-tools`, `mcp-app`, `pending-request`           |
 
-[The contract](docs/contract.md) explains the rules a schema can't express, such as when a schedule change takes effect and how signed commands are checked.
+## Status
+
+The Curfew apps use version 0.2.0. The formats can still change between releases until version 1.0. The [changelog](CHANGELOG.md) lists what changed in each one.
 
 ## Install
 
@@ -80,7 +78,9 @@ implementation("studio.hypertext.curfew:curfew-protocols:0.2.0")
 import studio.hypertext.curfew.protocols.WakeCampaign
 ```
 
-## Development
+## Build
+
+You need Python 3.14.
 
 ```sh
 ./run setup      # install the tools and dependencies
@@ -88,7 +88,24 @@ pnpm codegen     # regenerate the TypeScript, Swift and Kotlin types
 ./run check      # run the same checks as CI
 ```
 
-Edit the schemas, never the files in `generated/`. [Development](docs/DEVELOPMENT.md) covers the tests for each language.
+[Development](docs/DEVELOPMENT.md) covers the tests for each language.
+
+## Code
+
+Edit the schemas, never the files in `generated`.
+
+| Folder      | Contents                                  |
+| ----------- | ----------------------------------------- |
+| `schemas`   | The JSON Schemas that define every format |
+| `codegen`   | The scripts that generate the types       |
+| `generated` | The TypeScript, Swift and Kotlin types    |
+| `tests`     | Tests for the schemas and each language   |
+
+## Documentation
+
+- [The contract](docs/contract.md): the rules a schema can't express, such as when a schedule change takes effect and how signed commands are checked
+- [Development](docs/DEVELOPMENT.md)
+- [Changelog](CHANGELOG.md)
 
 ## Contributing
 
