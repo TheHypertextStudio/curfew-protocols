@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-26
+
+### Added
+
+- Define `UnlockRecordV1` in `unlock.json`: one record for every early unlock, with what was opened, on which devices, when, for how long, who allowed it and the reason. It covers unlocks made on a Mac or phone, on the account page and by an assistant. Shared fields use the names and limits `RemoteOverride` already has.
+- Add the `unlocks` encrypted record namespace, so the service stores these records but can't read them.
+
+### Migration
+
+- Publish this version, then update Curfew Sync so it accepts the `unlocks` namespace, before either app writes unlock records. Older apps ignore them.
+- Apps stop reason fields at 500 characters. `RemoteOverride` is unchanged.
+
 ### Changed
 
 - Build the generated Kotlin/JVM artifact with Kotlin 2.4.21 and Gradle 9.9.2, the Studio standard toolchain.

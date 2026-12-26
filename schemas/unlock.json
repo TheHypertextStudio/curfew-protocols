@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://curfew-protocols.hypertext.studio/schemas/unlock.json",
+  "title": "CurfewUnlockContract",
+  "description": "Plaintext for the encrypted `unlocks` namespace: one history of every time Curfew was opened early, whichever app, page or assistant did it. The record ID is the unlock ID.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "unlock": {
+      "$ref": "#/definitions/UnlockRecordV1"
+    }
+  },
+  "definitions": {
+    "CanonicalUUID": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "UTCInstant": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$"
+    },
+    "UnlockRecordV1": {
+      "description": "One early unlock and the reason given for it. Fields shared with RemoteOverride keep its names, limits and meaning. The device that was unlocked writes the record when the unlock takes effect. When a RemoteOverride caused it, `id` is its overrideId, so several target devices describe one record: the first one writes it and the others leave it alone. Clients write a record once and never shorten the reason, so an input must stop at 500 characters. A normal morning unlock is not recorded here.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "id",
+        "kind",
+        "targetDeviceIds",
+        "reason",
+        "startsAt",
+        "authorizedBy"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "type": "integer",
+          "const": 1
+        },
+        "id": {
+          "$ref": "#/definitions/CanonicalUUID"
+        },
+        "kind": {
+          "$ref": "#/definitions/UnlockSubject"
+        },
+        "targetDeviceIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/CanonicalUUID"
+          }
+        },
+        "reason": {
+          "description": "The reason as typed, with surrounding whitespace removed.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "\\S"
+        },
+        "startsAt": {
+          "$ref": "#/definitions/UTCInstant"
+        },
+        "durationMinutes": {
+          "description": "How long the unlock lasts. Absent when it has no set end, such as an ended work block or a stopped alarm.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440
+        },
+        "authorizedBy": {
+          "$ref": "#/definitions/UnlockAuthority"
+        },
+        "label": {
+          "description": "Name of the work block or alarm when it was opened.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "UnlockSubject": {
+      "description": "What was opened early: a night lock, a work block, or an alarm that was stopped without finishing its task.",
+      "type": "string",
+      "enum": ["lock", "work_block", "alarm"]
+    },
+    "UnlockAuthority": {
+      "description": "Who allowed it: `device` for an unlock made on the device itself, or the RemoteOverride value.",
+      "type": "string",
+      "enum": ["device", "fresh_web_aal2", "mcp_user_approval", "mcp_preauthorized_client"]
+    }
+  }
+}
