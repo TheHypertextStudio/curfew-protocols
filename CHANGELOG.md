@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
 
 ## [Unreleased]
 
+### Added
+
+- Describe nearby unlock in `docs/nearby-unlock.md`: the packets Curfew devices send each other over the local network, so a morning unlock arrives without the internet. Shared samples are in `tests/vectors/nearby-unlock.json`. No schema or generated type changes.
+
 ## [0.2.0] — 2026-12-26
 
 ### Added
