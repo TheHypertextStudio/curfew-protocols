@@ -10,8 +10,12 @@ const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const vectorsPath = join(repoRoot, 'tests', 'vectors', 'v2-golden.json');
 const templatesDir = join(repoRoot, 'codegen', 'templates');
 
+interface GoldenVectorCase {
+  id: string;
+}
+
 interface GoldenVectors {
-  cases: Array<{ id: string }>;
+  cases: GoldenVectorCase[];
 }
 
 async function emit(templateName: string, outPath: string, caseList: string) {
