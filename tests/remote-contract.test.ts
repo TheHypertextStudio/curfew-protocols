@@ -132,6 +132,36 @@ describe('remote command contract', () => {
     ).toBe(false);
   });
 
+  it('accepts optional macos, android, or null platform values on list_devices items', async () => {
+    const validate = await mcpToolOutputValidator('list_devices');
+    const baseItem = {
+      deviceId: '018f4f45-7a98-7f53-89af-a4805f705d20',
+      remoteControlAlias: 'Office Mac',
+      connectivity: 'online',
+      wakeGate: 'not_configured',
+      statusVersion: 1,
+      observedAt: '2026-09-23T20:59:00Z',
+    };
+
+    expect(validate({ devices: [baseItem] }), JSON.stringify(validate.errors)).toBe(true);
+    expect(
+      validate({ devices: [{ ...baseItem, platform: 'macos' }] }),
+      JSON.stringify(validate.errors),
+    ).toBe(true);
+    expect(
+      validate({ devices: [{ ...baseItem, platform: 'android' }] }),
+      JSON.stringify(validate.errors),
+    ).toBe(true);
+    expect(
+      validate({ devices: [{ ...baseItem, platform: null }] }),
+      JSON.stringify(validate.errors),
+    ).toBe(true);
+    expect(
+      validate({ devices: [{ ...baseItem, platform: 'windows' }] }),
+      JSON.stringify(validate.errors),
+    ).toBe(false);
+  });
+
   it('returns a correlated closed lock-command lifecycle', async () => {
     const input = await mcpToolInputValidator('get_remote_lock_command');
     const output = await mcpToolOutputValidator('get_remote_lock_command');

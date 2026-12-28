@@ -15,7 +15,7 @@ JSON Schemas define every format. The TypeScript, Swift and Kotlin types are gen
 
 ## Status
 
-The Curfew apps use version 0.2.0. The formats can still change between releases until version 1.0. The [changelog](CHANGELOG.md) lists what changed in each one.
+The Curfew apps use version 0.2.0, and the latest protocol contract is 0.2.1. The formats can still change between releases until version 1.0. The [changelog](CHANGELOG.md) lists what changed in each one.
 
 ## Install
 
@@ -30,7 +30,7 @@ Add this to your `.npmrc`, then install:
 ```
 
 ```sh
-pnpm add @thehypertextstudio/curfew-protocols@0.2.0
+pnpm add @thehypertextstudio/curfew-protocols@0.2.1
 ```
 
 ```ts
@@ -51,10 +51,10 @@ const ajv = addCurfewProtocolKeywords(new Ajv({ strict: true }));
 Swift Package Manager reads this repository directly and needs no token:
 
 ```swift
-.package(url: "https://github.com/TheHypertextStudio/curfew-protocols", exact: "0.2.0")
+.package(url: "https://github.com/TheHypertextStudio/curfew-protocols", exact: "0.2.1")
 ```
 
-Version 0.2.0 doesn't have a Git tag yet, so that line won't resolve. Until it does, use the commit it was built from:
+Version 0.2.1 doesn't have a Git tag yet, so that line won't resolve. Until it does, use the commit for version 0.2.0:
 
 ```swift
 .package(url: "https://github.com/TheHypertextStudio/curfew-protocols", revision: "3732ddf176ea52d95ab0039d67d90efedb9c2c72")
@@ -71,7 +71,7 @@ let command = try RemoteLockCommand(json)
 Add `https://maven.pkg.github.com/TheHypertextStudio/curfew-protocols` as a Maven repository, with your GitHub username and token, then:
 
 ```kotlin
-implementation("studio.hypertext.curfew:curfew-protocols:0.2.0")
+implementation("studio.hypertext.curfew:curfew-protocols:0.2.1")
 ```
 
 ```kotlin
