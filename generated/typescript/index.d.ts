@@ -1228,6 +1228,7 @@ export type MCPToolRegistry = {
                   maxLength: 64
                   pattern: "^[A-Za-z0-9][A-Za-z0-9 ._-]{0,63}$"
                 }
+                platform: {type: ["string", "null"]; enum: ["macos", "android", null]}
                 connectivity: {type: "string"; enum: ["online", "offline"]}
                 wakeGate: {type: "string"; enum: ["not_configured", "locked", "released"]}
                 activeCampaignId: {type: ["string", "null"]; format: "uuid"}

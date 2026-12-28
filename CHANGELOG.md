@@ -10,6 +10,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
 
 - Describe nearby unlock in `docs/nearby-unlock.md`: the packets Curfew devices send each other over the local network, so a morning unlock arrives without the internet. Shared samples are in `tests/vectors/nearby-unlock.json`. No schema or generated type changes.
 
+## [0.2.1] — 2026-12-28
+
+### Added
+
+- Add an optional nullable `platform` field (`"macos"`, `"android"`, or `null`) to `list_devices` output items in `schemas/mcp-tools.json`. It matches the platform enum convention in `schemas/work-block-provider.json` without changing the open-string `DeviceDescriptor.platform` contract in `schemas/device.json`.
+
+### Migration
+
+- Additive. Consumers may omit `platform` or send `null` for devices whose platform is not recorded. Existing `list_devices` producers and consumers remain valid without changes.
+
 ## [0.2.0] — 2026-12-26
 
 ### Added
