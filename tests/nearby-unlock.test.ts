@@ -24,17 +24,25 @@ interface SealedRecord extends Record<string, string | number> {
   keyEpoch: number;
 }
 
+interface NearbyUnlockDevice {
+  deviceId: string;
+  keyEpoch: number;
+  signingPublicKeyJwk: PublicJwk;
+}
+
+interface NearbyUnlockCase {
+  id: string;
+  packet: string;
+  opens: 'record' | 'empty' | 'nothing';
+  record?: string;
+  unlocks: boolean;
+}
+
 interface Vectors {
   accountRootKey: string;
   releasedAt: string;
-  devices: Array<{ deviceId: string; keyEpoch: number; signingPublicKeyJwk: PublicJwk }>;
-  cases: Array<{
-    id: string;
-    packet: string;
-    opens: 'record' | 'empty' | 'nothing';
-    record?: string;
-    unlocks: boolean;
-  }>;
+  devices: NearbyUnlockDevice[];
+  cases: NearbyUnlockCase[];
 }
 
 const vectors = JSON.parse(
