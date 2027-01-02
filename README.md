@@ -54,12 +54,6 @@ Swift Package Manager reads this repository directly and needs no token:
 .package(url: "https://github.com/TheHypertextStudio/curfew-protocols", exact: "0.2.1")
 ```
 
-Version 0.2.1 doesn't have a Git tag yet, so that line won't resolve. Until it does, use the commit for version 0.2.0:
-
-```swift
-.package(url: "https://github.com/TheHypertextStudio/curfew-protocols", revision: "3732ddf176ea52d95ab0039d67d90efedb9c2c72")
-```
-
 ```swift
 import CurfewProtocols
 
